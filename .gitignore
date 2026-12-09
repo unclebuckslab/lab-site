@@ -4,3 +4,15 @@ dist/
 .DS_Store
 .dev.vars
 .wrangler/
+
+# Secrets and local settings: never commit these
+.env
+.env.*
+.dev.vars.*
+*.pem
+*.key
+
+# Test and tool output
+playwright-report/
+test-results/
+npm-debug.log*

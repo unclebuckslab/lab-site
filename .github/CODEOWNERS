@@ -1,0 +1,9 @@
+# The signup Worker, the deploy config and the CI checks need the owner's review.
+# If @unclebuckslab (an organization) can't be requested as a reviewer, swap in
+# the founder's personal handle or a team.
+*                         @unclebuckslab
+/.github/                 @unclebuckslab
+/worker/                  @unclebuckslab
+/wrangler.jsonc           @unclebuckslab
+/public/_headers          @unclebuckslab
+/SECURITY.md              @unclebuckslab
