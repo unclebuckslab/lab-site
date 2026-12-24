@@ -28,6 +28,8 @@ for (const [path, html] of pages) {
   if (!isPreview && !path.startsWith('/legal/') && /VOICE PENDING|\[cadence\]|class="pending"/.test(html)) problems.push(`${path}: drafting note on the live site`);
   for (const [, href] of html.matchAll(/<a\b[^>]*?\bhref="([^"]+)"/g)) {
     if (!/^[/#]/.test(href) || href.startsWith('//')) continue;
+    // Served by the Worker (test-worker.mjs covers it); #map is a view of the tool, not an anchor.
+    if (href.startsWith('/denver/tool/') || href === '/denver#map') continue;
     const [p, hash] = href.replace(/&amp;/g, '&').split('#');
     const target = p === '' ? path : p === '/' ? '/' : p.replace(/\/$/, '');
     const page = pages.get(target);

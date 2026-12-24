@@ -12,6 +12,8 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  // The Denver tool comes from its own repo through the Worker; here its frame gets a stand-in.
+  if (p.startsWith('/denver/tool/')) { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><html lang="en"><title>Denver tool</title><main><h1>Denver tool</h1></main></html>'); return; }
   if (p.endsWith('/')) p += 'index.html';
   if (!extname(p)) p += '.html';
   try {
