@@ -78,8 +78,9 @@
 .slide-words .dg-figure .dg-narrow { display: block; }
 .slide-words .dg-figure { margin: 1.75rem 0; }
 @media (min-width: 60rem) {
-  .slide { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 3.5rem); align-items: start; }
-  .slide > header { grid-column: 1 / -1; }
+  .slide { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 3.5rem); grid-template-rows: auto 1fr; align-items: start; }
+  .slide > header, .slide-chart { grid-column: 1; }
+  .slide-words { grid-column: 2; grid-row: 1 / span 2; }
   .slide-chart { position: sticky; top: 5.5rem; }
 }
 @media (max-width: 59.99rem) { .slide-words { margin-top: 1.75rem; } }
