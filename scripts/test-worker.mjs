@@ -19,11 +19,11 @@ await t('production works once launched, tagged site', async () => {
   assert.equal(where(r), '/signup/thanks'); assert.equal(f.calls[0].body.utm_source, 'site');
 });
 await t('preview subscribes, tagged preview, list in campaign', async () => {
-  const f = fakeBeehiiv(); const r = await subscribe(post(preview, { email: ' a@b.co ', list: 'ai-money-report' }), env, f);
+  const f = fakeBeehiiv(); const r = await subscribe(post(preview, { email: ' a@b.co ', list: 'dispatch' }), env, f);
   assert.equal(where(r), '/signup/thanks');
   assert.equal(f.calls[0].url, 'https://api.beehiiv.com/v2/publications/pub_x/subscriptions');
   assert.equal(f.calls[0].auth, 'Bearer k');
-  assert.deepEqual([f.calls[0].body.email, f.calls[0].body.utm_source, f.calls[0].body.utm_campaign, f.calls[0].body.reactivate_existing], ['a@b.co', 'preview', 'ai-money-report', false]);
+  assert.deepEqual([f.calls[0].body.email, f.calls[0].body.utm_source, f.calls[0].body.utm_campaign, f.calls[0].body.reactivate_existing], ['a@b.co', 'preview', 'dispatch', false]);
 });
 await t('honeypot pretends success, sends nothing', async () => {
   const f = fakeBeehiiv(); const r = await subscribe(post(preview, { email: 'a@b.co', website: 'x' }), env, f);
@@ -33,6 +33,7 @@ await t('bad email and unknown list go to error', async () => {
   const f = fakeBeehiiv();
   assert.equal(where(await subscribe(post(preview, { email: 'nope' }), env, f)), '/signup/error');
   assert.equal(where(await subscribe(post(preview, { email: 'a@b.co', list: 'other' }), env, f)), '/signup/error');
+  assert.equal(where(await subscribe(post(preview, { email: 'a@b.co', list: 'ai-money-report' }), env, f)), '/signup/error');
   assert.equal(f.calls.length, 0);
 });
 await t('missing secrets go to error', async () => {

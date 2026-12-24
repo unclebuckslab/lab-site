@@ -54,6 +54,17 @@ for await (const path of pages(DIST)) {
           .filter((x) => x.h > 0 && x.h < 44),
       );
       for (const s of small) problems.push(`${path} [${colorScheme}, ${device}] tap target "${s.label}" is ${Math.round(s.h)}px, needs 44px`);
+      // Chart words must fit inside the chart: a label past the edge is cut off for every reader.
+      const cut = await page.$$eval('.dg-figure svg', (svgs) =>
+        svgs.filter((svg) => svg.getClientRects().length).flatMap((svg) => {
+          const box = svg.getBoundingClientRect();
+          return [...svg.querySelectorAll('text')].filter((t) => {
+            const r = t.getBoundingClientRect();
+            return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1 || r.bottom > box.bottom + 1 || r.top < box.top - 1);
+          }).map((t) => `${svg.closest('.dg-figure').id}: "${t.textContent.trim().slice(0, 40)}"`);
+        }),
+      );
+      for (const c of cut) problems.push(`${path} [${device}] chart label cut off, ${c}`);
       await context.close();
     }
   }

@@ -7,9 +7,10 @@
     "build": "npm run sync && npm run tokens && astro build",
     "preview": "astro preview",
     "tokens": "node scripts/build-tokens.mjs",
+    "check:content": "node scripts/check-content.mjs",
     "check:privacy": "node scripts/check-privacy.mjs",
     "check:a11y": "node scripts/check-a11y.mjs",
-    "check": "npm run build && npm run test:worker && npm run check:privacy && npm run check:a11y",
+    "check": "npm run build && npm run test:worker && npm run check:content && npm run check:privacy && npm run check:a11y",
     "test:worker": "node scripts/test-worker.mjs",
     "og": "node scripts/og-images.mjs"
   },

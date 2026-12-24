@@ -1,0 +1,28 @@
+---
+import { render } from 'astro:content';
+import '../../styles/dorkgraphs.css';
+import Base from '../../layouts/Base.astro';
+import { getIssues, readMinutes, isoDate } from '../../lib/pieces';
+import { formatDate } from '../../lib/thoughts';
+
+export async function getStaticPaths() {
+  return (await getIssues()).map((issue) => ({ params: { slug: issue.id }, props: { issue } }));
+}
+const { issue } = Astro.props;
+const { Content } = await render(issue);
+const d = issue.data;
+---
+<Base title={d.title} description={d.summary} article={{ date: d.date, updated: d.updated, type: 'Report' }}>
+  <article class="post">
+    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/ai-money-report">AI Money Report</a> / Issue {String(d.number).padStart(3, '0')}</nav>
+    <header class="post-head">
+      <h1>{d.title}</h1>
+      <p class="dg-dek">{d.summary}</p>
+      <p class="mono secondary">
+        <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{d.updated && <> · Updated <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time></>} · {readMinutes(issue.body)} min read{d.evidence && ` · ${d.evidence}`}{d.draft && ' · Draft'}
+      </p>
+    </header>
+    <div class="post-body"><Content /></div>
+    <p class="mono related">Not investment advice. <a href="/legal/disclosures">Disclosures</a></p>
+  </article>
+</Base>

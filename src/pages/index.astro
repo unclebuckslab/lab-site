@@ -1,26 +1,93 @@
 ---
+import { Image } from 'astro:assets';
+import '@fontsource-variable/inter';
+import '../styles/dorkgraphs.css';
 import Base from '../layouts/Base.astro';
-import LeadFeature from '../components/LeadFeature.astro';
-import WorkRow from '../components/WorkRow.astro';
+import Pending from '../components/Pending.astro';
+import PieceList from '../components/PieceList.astro';
+import ProjectTile from '../components/ProjectTile.astro';
+import NotebookEntry from '../components/NotebookEntry.astro';
+import denverMap from '../assets/projects/denver-sales-map.jpg';
 import { getProjects } from '../lib/projects';
+import { getReports } from '../lib/dorkgraphs';
+import { formatDate } from '../lib/thoughts';
+import { getPieces, getNotebook, firstChart, isoDate } from '../lib/pieces';
+import { isPreview } from '../lib/env';
 
 const projects = getProjects();
-const lead = projects.find((p) => !p.inLab && !p.retired);
-const rest = projects.filter((p) => p !== lead);
-const num = (i: number) => String(i + 1).padStart(3, '0');
+const feature = (await getReports()).find((r) => firstChart(r.body));
+const featureHref = feature && `/dorkgraphs/${feature.id}`;
+const recent = (await getPieces()).filter((p) => p.type !== 'notebook' && p.href !== featureHref).slice(0, 5);
+const [note] = await getNotebook();
+const asking = projects.filter((p) => p.question);
 ---
-<Base>
+<Base bleed>
   <h1 class="visually-hidden">Uncle Buck's Laboratory</h1>
-  <div class="opening">
-    <p>A creative research lab: research, analysis and building in public, with AI agents doing the digging and a person checking the work.</p>
-    <span class="pending">[VOICE PENDING]</span>
-  </div>
 
-  <h2 class="visually-hidden" id="work">Work</h2>
-  {lead && <LeadFeature project={lead} number={num(0)} />}
-  {rest.length > 0 && (
-    <ul class="rows" aria-labelledby="work">
-      {rest.map((project, i) => <WorkRow project={project} number={num(i + 1)} />)}
-    </ul>
+  <section class="band band-fir hero" aria-label="About the lab">
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <p class="hero-line">An independent research lab exploring AI's capabilities.</p>
+        <p class="mono"><a href="/about">Run by Uncle Buck</a></p>
+      </div>
+      <figure class="hero-media">
+        <div class="hero-crop"><Image src={denverMap} alt="Map of Denver neighborhoods with one dot per home sold, shaded by price." widths={[600, 1200, 1761]} sizes="(min-width: 56rem) 46rem, 100vw" loading="eager" /></div>
+        <figcaption class="mono">Single-family home sales in 17 Denver neighborhoods since 2015. <a href="/projects/denver-sales">See the project</a></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {feature && (
+    <section class="band" aria-labelledby="feature">
+      <div class="wrap">
+        <p class="mono band-label">Latest from the lab</p>
+        <article class="feature">
+          <div class="feature-text">
+            <p class="mono piece-meta">DorkGraphs · <time datetime={isoDate(feature.data.date)}>{formatDate(feature.data.date)}</time></p>
+            <h2 id="feature"><a href={featureHref}>{feature.data.title}</a></h2>
+            <p>{feature.data.dek}</p>
+          </div>
+          <div class="feature-chart dg-frame" set:html={firstChart(feature.body)} />
+        </article>
+      </div>
+    </section>
+  )}
+
+  {(asking.length > 0 || isPreview) && (
+    <section class="band band-slate" aria-labelledby="asking">
+      <div class="wrap">
+        <h2 id="asking" class="band-title">What the lab is asking</h2>
+        {asking.length > 0 ? (
+          <ul class="questions">
+            {asking.map((p) => <li><a href={`/projects/${p.id}`}><span class="question">{p.question}</span><span class="mono">{p.name}</span></a></li>)}
+          </ul>
+        ) : <p><Pending>One question per project, in Uncle Buck's words. This section stays off the live site until they're written</Pending></p>}
+      </div>
+    </section>
+  )}
+
+  <section class="band" aria-labelledby="work">
+    <div class="wrap">
+      <div class="band-head"><h2 id="work" class="band-title">Work</h2><a class="mono more" href="/projects">All work</a></div>
+      <ul class="tiles">{projects.map((project) => <ProjectTile project={project} />)}</ul>
+    </div>
+  </section>
+
+  {recent.length > 0 && (
+    <section class="band band-tint" aria-labelledby="recent">
+      <div class="wrap">
+        <div class="band-head"><h2 id="recent" class="band-title">Recent pieces</h2><a class="mono more" href="/latest">Everything published</a></div>
+        <PieceList pieces={recent} label="Recent pieces" heading="h3" summaries={false} />
+      </div>
+    </section>
+  )}
+
+  {note && (
+    <section class="band band-moss" aria-labelledby="notebook">
+      <div class="wrap">
+        <div class="band-head"><h2 id="notebook" class="band-title">From the notebook</h2><a class="mono more" href="/notebook">All entries</a></div>
+        <NotebookEntry entry={note} heading="h3" />
+      </div>
+    </section>
   )}
 </Base>

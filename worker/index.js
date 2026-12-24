@@ -6,7 +6,8 @@
 // domain and only work on preview links, where they are tagged utm_source "preview" for deletion.
 
 const PRODUCTION_HOSTS = new Set(['unclebuckslab.com', 'www.unclebuckslab.com']);
-const LISTS = new Set(['dispatch', 'ai-money-report']);
+// One list at launch: the lab dispatch (decision 2026-11-21-site-build).
+const LISTS = new Set(['dispatch']);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const redirect = (url, path) => Response.redirect(new URL(path, url).toString(), 303);

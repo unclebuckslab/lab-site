@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import NotebookEntry from '../components/NotebookEntry.astro';
+import { getNotebook } from '../lib/pieces';
+const entries = await getNotebook();
+---
+<Base title="Lab notebook" description="What the agents did, what a person checked and what broke, for every project in the lab.">
+  <div class="page-head"><h1>Lab notebook</h1><p class="lede">What the agents did, what a person checked and what broke. Newest first.</p></div>
+  {entries.length ? entries.map((e) => <NotebookEntry entry={e} anchor />) : <p class="mono secondary empty">No entries yet.</p>}
+</Base>

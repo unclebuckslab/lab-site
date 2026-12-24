@@ -1,17 +1,15 @@
 ---
+import '@fontsource-variable/inter';
+import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
-import WorkRow from '../../components/WorkRow.astro';
+import Pending from '../../components/Pending.astro';
+import ProjectTile from '../../components/ProjectTile.astro';
 import { getProjects } from '../../lib/projects';
-
-const projects = getProjects();
-const num = (i: number) => String(i + 1).padStart(3, '0');
 ---
-<Base title="Work" description="Everything Uncle Buck's Laboratory has finished.">
+<Base title="Work" description="The projects of Uncle Buck's Laboratory, live and in the lab.">
   <div class="page-head">
     <h1>Work</h1>
-    <p class="lede">Everything the lab has finished, including work that's no longer updated. <span class="pending">[VOICE PENDING]</span></p>
+    <p class="lede"><Pending>VOICE PENDING: one line on what's here, live work and work in the lab</Pending></p>
   </div>
-  <ul class="rows" aria-label="Work">
-    {projects.map((project, i) => <WorkRow project={project} number={num(i)} />)}
-  </ul>
+  <ul class="tiles" aria-label="Work">{getProjects().map((project) => <ProjectTile project={project} heading="h2" />)}</ul>
 </Base>

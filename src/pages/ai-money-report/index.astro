@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import PieceList from '../../components/PieceList.astro';
+import { getPieces } from '../../lib/pieces';
+import { getProjects } from '../../lib/projects';
+const issues = (await getPieces()).filter((p) => p.type === 'issue');
+const project = getProjects().find((p) => p.id === 'ai-money-report');
+---
+<Base title="AI Money Report" description={project?.summary}>
+  <div class="page-head">
+    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/projects/ai-money-report">About the AI Money Report</a></nav>
+    <h1>AI Money Report</h1>
+    <p class="lede">{project?.summary}</p>
+  </div>
+  {issues.length ? <PieceList pieces={issues} label="Issues" /> : <p class="mono secondary empty">Issue 001 comes out January 11, 2027.</p>}
+</Base>

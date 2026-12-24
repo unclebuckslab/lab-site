@@ -3,14 +3,16 @@
 // Facts here are method facts taken from each project's own README, not brand copy.
 // Move these into the registry (public fields) once lab-hq adds them.
 import type { ImageMetadata } from 'astro';
-import denverMap from '../assets/projects/denver-sales-map.jpg';
 import denverChart from '../assets/projects/denver-sales-chart.jpg';
 
 export type ProjectPage = {
   tile?: { src: ImageMetadata; alt: string };
+  /** For a project with no screen to show yet: one fact, set large. */
+  panel?: { big: string; small?: string };
   figure?: { src: ImageMetadata; alt: string; caption: string };
   facts: { label: string; value: string }[];
-  howMade: { label: string; text: string }[];
+  /** `pending` rows are drafting notes: previews only. */
+  howMade: { label: string; text: string; pending?: boolean }[];
   methodsUrl?: string;
   secondaryLink?: { label: string; href: string };
 };
@@ -18,8 +20,8 @@ export type ProjectPage = {
 export const PROJECT_PAGES: Record<string, ProjectPage> = {
   'denver-sales': {
     tile: {
-      src: denverMap,
-      alt: 'Map of the 17 Denver neighborhoods with one dot per home, shaded by its latest sale price; darker dots cost more.',
+      src: denverChart,
+      alt: 'Chart of every sale price since 2015 in two Denver neighborhoods, with a rolling median line for each.',
     },
     figure: {
       src: denverChart,
@@ -42,12 +44,13 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
         text: "A scheduled job pulls the data every Monday, cleans it and rebuilds the dashboard. Guards stop any run that looks wrong, so last week's data stays live.",
       },
       { label: 'Privacy', text: 'Buyer and seller names are reduced to yes/no flags before anything is saved.' },
-      { label: 'Human check', text: '[VOICE PENDING] Who reviews what before it ships.' },
+      { label: 'Human check', pending: true, text: 'Who reviews what before it ships.' },
     ],
     methodsUrl: 'https://github.com/unclebuck20/denver-dashboard',
     secondaryLink: { label: 'Open the map', href: 'https://unclebuck20.github.io/denver-dashboard/map.html' },
   },
   'ai-money-report': {
+    panel: { big: 'Issue 001', small: 'January 11, 2027' },
     facts: [
       { label: 'Cadence', value: 'Every two weeks' },
       { label: 'Status', value: 'Practice issues' },
@@ -84,10 +87,11 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
         text: 'Public records on campaign finance, lobbying, legislation and votes. Every fact on a card is sourced.',
       },
       { label: 'Standard', text: 'One standard for every party. The cards carry no opinion.' },
-      { label: 'Human check', text: '[VOICE PENDING] Who reviews what before it ships.' },
+      { label: 'Human check', pending: true, text: 'Who reviews what before it ships.' },
     ],
   },
   'annual-outings': {
+    panel: { big: 'One crew, one trip a year' },
     facts: [
       { label: 'For', value: 'One crew, one trip a year' },
       { label: 'Status', value: 'Pilot with one group' },

@@ -5,6 +5,8 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getReports } from '../../lib/dorkgraphs';
 import { formatDate } from '../../lib/thoughts';
+import { readMinutes, getPieces } from '../../lib/pieces';
+import PieceList from '../../components/PieceList.astro';
 
 export async function getStaticPaths() {
   const reports = await getReports();
@@ -14,8 +16,9 @@ export async function getStaticPaths() {
 const { report } = Astro.props;
 const { Content } = await render(report);
 const d = report.data;
+const more = (await getPieces()).filter((p) => p.projects.includes('dorkgraphs') && p.type !== 'notebook' && p.href !== `/dorkgraphs/${report.id}`).slice(0, 3);
 ---
-<Base title={d.title} description={d.dek} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <article class="post dg-report">
     <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / Report {String(d.number).padStart(3, '0')}</nav>
     <header class="post-head">
@@ -25,9 +28,12 @@ const d = report.data;
       <p class="mono secondary">
         <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date)}</time>
         {d.updated && <> · Updated <time datetime={d.updated.toISOString().slice(0, 10)}>{formatDate(d.updated)}</time></>}
-        {' '}· DorkGraphs, from Uncle Buck&rsquo;s Laboratory{d.draft && ' · Draft'}
+        {' '}· DorkGraphs, from Uncle Buck&rsquo;s Laboratory · {readMinutes(report.body)} min read · {d.evidence}{d.draft && ' · Draft'}
       </p>
     </header>
     <div class="post-body"><Content /></div>
   </article>
+  {more.length > 0 && (
+    <section class="project-section" aria-labelledby="more"><h2 id="more">More from DorkGraphs</h2><PieceList pieces={more} label="More from DorkGraphs" heading="h3" summaries={false} /></section>
+  )}
 </Base>

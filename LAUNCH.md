@@ -4,8 +4,11 @@ Going live is one PR that does the "Switch on" steps below, after the "Before" s
 
 ## Before
 
-- [ ] Voice copy: no `[VOICE PENDING]` left on any page (`grep -rn "VOICE PENDING" src` comes back empty). Needs VOICE.md (milestone B1).
-- [ ] Privacy and Disclosures reviewed by the founder; the `[DRAFT…]` notes removed; a contact address added.
+- [ ] Voice copy: no `<Pending>` left in `src/`. The switch-on PR fails its checks while any remain.
+- [ ] A question for each project in lab-hq `registry/projects.yaml` (`question`). The home page section appears once one exists.
+- [ ] AI Money Report issue 001 in `src/content/issues/`.
+- [ ] Notebook entries approved: `draft: false` in `src/content/notebook/`.
+- [ ] Privacy and Disclosures reviewed by the founder; the `[DRAFT…]` notes removed; `privacy@unclebuckslab.com` working and the mailing address filled in.
 - [ ] The first real Thoughts post written, or the Thoughts tab's empty state accepted.
 - [ ] `src/content/thoughts/sample-draft.md` deleted.
 - [ ] Share images current: `npm run og` (set `CHROME_PATH` if needed), then check `public/og/`.

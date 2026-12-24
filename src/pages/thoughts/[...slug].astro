@@ -2,6 +2,8 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getThoughts, formatDate } from '../../lib/thoughts';
+import { readMinutes } from '../../lib/pieces';
+import { getProjects } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const posts = await getThoughts();
@@ -10,16 +12,18 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const related = getProjects().filter((p) => post.data.projects.includes(p.id));
 ---
-<Base title={post.data.title} description={post.data.summary}>
+<Base title={post.data.title} description={post.data.summary} article={{ date: post.data.date, updated: post.data.updated }}>
   <article class="post">
     <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/thoughts">Thoughts</a> / {post.data.title}</nav>
     <header class="post-head">
       <h1>{post.data.title}</h1>
       <p class="mono secondary">
-        <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time> · Uncle Buck{post.data.draft && ' · Draft'}
+        <time datetime={post.data.date.toISOString().slice(0, 10)}>{formatDate(post.data.date)}</time> · Uncle Buck · {readMinutes(post.body)} min read{post.data.draft && ' · Draft'}
       </p>
     </header>
     <div class="post-body"><Content /></div>
+    {related.length > 0 && <p class="mono related">About: {related.map((p, i) => <>{i > 0 && ', '}<a href={`/projects/${p.id}`}>{p.name}</a></>)}</p>}
   </article>
 </Base>

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PieceList from '../../components/PieceList.astro';
+import TypeFilter from '../../components/TypeFilter.astro';
+import { getPieces } from '../../lib/pieces';
+const pieces = await getPieces();
+---
+<Base title="Latest" description="Everything Uncle Buck's Laboratory has published, newest first." feeds={[]}>
+  <div class="page-head"><h1>Latest</h1><p class="lede">Everything the lab has published, newest first.</p></div>
+  <TypeFilter pieces={pieces} />
+  {pieces.length ? <PieceList pieces={pieces} label="Everything published" /> : <p class="mono secondary empty">Nothing published yet.</p>}
+</Base>
