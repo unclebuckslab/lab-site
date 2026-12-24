@@ -43,6 +43,11 @@ for await (const path of pages(DIST)) {
       const context = await browser.newContext({ viewport, colorScheme });
       const page = await context.newPage();
       await page.goto(base + path, { waitUntil: 'networkidle' });
+      // Slideshows and folded sections hide most of a page: open everything, so every chart and note is checked.
+      await page.evaluate(() => {
+        document.querySelectorAll('[data-live]').forEach((el) => el.removeAttribute('data-live'));
+        document.querySelectorAll('main details').forEach((el) => { el.open = true; });
+      });
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       for (const v of result.violations) {
         problems.push(`${path} [${colorScheme}, ${device}] ${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target.join(' ')}`);
