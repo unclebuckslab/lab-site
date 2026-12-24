@@ -48,6 +48,8 @@
 
 .slides { display: block; scroll-margin-top: 0; background: var(--color-ground); }
 .slides-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; padding-block: 0.6rem; background: var(--color-ground); border-bottom: var(--size-rule) solid var(--color-rule-strong); }
+/* Sideways swipes change the slide, not the browser's page. */
+.slides[data-live] .slides-stage { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
 .slides:not([data-live]) .slides-bar { display: none; }
 .slides-bar button { min-height: var(--size-tap); padding: 0 1.25rem; font-family: var(--font-mono); font-size: 0.875rem; cursor: pointer; color: var(--color-text); background: transparent; border: var(--size-rule) solid var(--color-rule-strong); }
 .slides-bar [data-go='1'] { background: var(--color-text); color: var(--color-ground); }
