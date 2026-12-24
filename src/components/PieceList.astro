@@ -10,7 +10,7 @@ const { pieces, label, heading: H = 'h2', summaries = true } = Astro.props;
     <li class="row">
       <time class="row-num mono" datetime={isoDate(p.date)}>{formatDate(p.date)}</time>
       <div class="row-body">
-        <p class="mono piece-meta">{p.label}{p.minutes && ` · ${p.minutes} min read`}{p.draft && ' · Draft, previews only'}</p>
+        {p.type !== 'daily' && <p class="mono piece-meta">{p.label}{p.minutes && ` · ${p.minutes} min read`}{p.draft && ' · Draft, previews only'}</p>}
         <H class="piece-title"><a href={p.href}>{p.title}</a></H>
         {summaries && p.summary && <p>{p.summary}</p>}
       </div>
