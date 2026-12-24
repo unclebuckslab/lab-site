@@ -41,7 +41,7 @@ function dailySlides(d: Awaited<ReturnType<typeof getDaily>>[number]): Slide[] {
     const id = part.match(/<section class="dg-chart" id="([^"]+)"/)![1];
     const figure = part.match(FIGURE)?.[0];
     const headline = d.data.charts.find((c) => c.id === id)?.headline;
-    const words = part.match(/<\/summary>([\s\S]*)<\/details>\s*<\/section>/)?.[1];
+    const words = part.match(/<details class="dg-more"><summary>[\s\S]*?<\/summary>([\s\S]*)<\/details>\s*<\/section>/)?.[1];
     if (!figure || !headline || !words) throw new Error(`dorkgraphs-daily/${d.id}: ${id} is missing its chart, headline or explanation`);
     const dek = text(part.slice(part.indexOf('</h2>') + 5, part.indexOf('<figure')));
     return { ...explain(words, id), title: headline, dek, figure, evidence: d.data.evidence, draft: d.data.draft };
