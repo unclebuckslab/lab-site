@@ -6,11 +6,12 @@ import ChartSheet from '../components/ChartSheet.astro';
 import ProjectsOverview from '../components/ProjectsOverview.astro';
 import NotebookEntry from '../components/NotebookEntry.astro';
 import { getProjects } from '../lib/projects';
-import { formatDate } from '../lib/thoughts';
-import { getNotebook, isoDate } from '../lib/pieces';
+import { getNotebook } from '../lib/pieces';
 import { getCharts } from '../lib/charts';
+import { getDays } from '../lib/days';
 
 const [lead, ...others] = await getCharts();
+const [today] = await getDays();
 const more = others.slice(0, 3);
 const projects = getProjects();
 const [note] = await getNotebook();
@@ -25,7 +26,8 @@ const asking = projects.filter((p) => p.question);
         <div class="front-text">
           <h2 id="front"><a href={lead.href}>{lead.title}</a></h2>
           {lead.dek && <p>{lead.dek}</p>}
-          <p class="front-date">DorkGraphs, <time datetime={isoDate(lead.date)}>{formatDate(lead.date)}</time></p>
+          <p class="front-date"><a href={today.href}><time datetime={today.iso}>{today.title}</time></a></p>
+          <p class="front-go"><a class="button" href={today.href}>{today.slides.length > 1 ? `See all ${today.slides.length} charts` : 'Read the explanation'}</a></p>
         </div>
         <ChartSheet chart={lead} size="lead" />
       </div>
@@ -35,7 +37,7 @@ const asking = projects.filter((p) => p.question);
   {more.length > 0 && (
     <section class="band" aria-labelledby="charts">
       <div class="wrap">
-        <div class="band-head"><h2 id="charts" class="band-title">More charts</h2><a class="more" href="/dorkgraphs">All DorkGraphs charts</a></div>
+        <div class="band-head"><h2 id="charts" class="band-title">More charts</h2><a class="more" href="/dorkgraphs#days">Every day of DorkGraphs</a></div>
         <ul class="strip">
           {more.map((c) => (
             <li>

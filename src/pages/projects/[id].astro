@@ -3,12 +3,14 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import '@fontsource-variable/inter';
 import '../../styles/dorkgraphs.css';
+import DenverTool from '../../components/DenverTool.astro';
 import SampleCard from '../../components/SampleCard.astro';
 import Pending from '../../components/Pending.astro';
 import PieceList from '../../components/PieceList.astro';
 import NotebookEntry from '../../components/NotebookEntry.astro';
-import ChartSheet from '../../components/ChartSheet.astro';
-import { getCharts } from '../../lib/charts';
+import { getDays } from '../../lib/days';
+import Slides from '../../components/Slides.astro';
+import DayList from '../../components/DayList.astro';
 import { getPieces, getNotebook } from '../../lib/pieces';
 import { isPreview } from '../../lib/env';
 import Kind from '../../components/Kind.astro';
@@ -23,8 +25,8 @@ export function getStaticPaths() {
 interface Props { project: Project }
 const { project } = Astro.props;
 const page = projectPage(project.id);
-const pieces = (await getPieces()).filter((p) => p.projects.includes(project.id) && p.type !== 'notebook');
-const chart = project.id === 'dorkgraphs' ? (await getCharts())[0] : undefined;
+const pieces = (await getPieces()).filter((p) => p.projects.includes(project.id) && p.type !== 'notebook' && p.type !== 'daily');
+const days = project.id === 'dorkgraphs' ? await getDays() : [];
 const notes = (await getNotebook()).filter((n) => n.data.project === project.id);
 const howMade = page?.howMade.filter((h) => isPreview || !h.pending) ?? [];
 // Share image drawn by `npm run og`; a project added since then uses the default card.
@@ -42,30 +44,34 @@ const ogImage = existsSync(`public/og/${project.id}.png`) ? `/og/${project.id}.p
       <p class="summary">{project.summary}</p>
       <p class="mono secondary">from Uncle Buck&rsquo;s Laboratory · {stageLine(project)}</p>
     </div>
-    {(project.publicUrl || page?.secondaryLink) && (
+    {project.id !== 'denver-sales' && (project.publicUrl || page?.secondaryLink) && (
       <div class="actions">
-        {project.publicUrl && <a class="button primary" href={project.publicUrl}>Open {project.name.split(' ')[0] === 'Denver' ? 'the dashboard' : project.name}</a>}
+        {project.publicUrl && <a class="button primary" href={project.publicUrl}>Open {project.name}</a>}
         {page?.secondaryLink && <a class={project.publicUrl ? 'button' : 'button primary'} href={page.secondaryLink.href}>{page.secondaryLink.label}</a>}
       </div>
     )}
   </header>
+  {project.id === 'denver-sales' && <DenverTool />}
 
   {page && (
-    <dl class="facts">
+    <dl class:list={['facts', project.id === 'denver-sales' && 'facts-after']}>
       {page.facts.map((f) => (
         <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
       ))}
     </dl>
   )}
 
-  {chart && (
-    <figure class="figure project-chart">
-      <figcaption><a href={chart.href}>{chart.title}</a></figcaption>
-      <ChartSheet chart={chart} size="lead" />
-    </figure>
+  {days[0] && (
+    <section class="project-section" aria-labelledby="today">
+      <h2 id="today"><a href={days[0].href}>{days[0].title}</a></h2>
+      <Slides day={days[0]} heading="h3" />
+    </section>
+  )}
+  {days.length > 0 && (
+    <section class="project-section" aria-labelledby="days"><h2 id="days">Every day</h2><DayList days={days.slice(0, 7)} /><p><a class="more" href="/dorkgraphs#days">All days</a></p></section>
   )}
   {project.id === 'congress-cards' && <SampleCard />}
-  {page?.figure && (
+  {page?.figure && project.id !== 'denver-sales' && (
     <figure class="figure">
       <Image src={page.figure.src} alt={page.figure.alt} widths={[800, 1600, 2176]} sizes="(min-width: 80rem) 75rem, 100vw" />
       <figcaption class="mono secondary">{page.figure.caption}</figcaption>

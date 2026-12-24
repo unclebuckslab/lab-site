@@ -1,34 +1,24 @@
 ---
 import '@fontsource-variable/inter';
 import '../../../styles/dorkgraphs.css';
-import { render } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import { getDaily, isoDate } from '../../../lib/pieces';
-import { formatDate } from '../../../lib/thoughts';
+import Slides from '../../../components/Slides.astro';
+import { getDays, slashDate } from '../../../lib/days';
 
 export async function getStaticPaths() {
-  const posts = await getDaily();
-  return posts.map((post, i) => ({ params: { date: post.id }, props: { post, newer: posts[i - 1]?.id, older: posts[i + 1]?.id } }));
+  const days = await getDays();
+  return days.map((day, i) => ({ params: { date: day.iso }, props: { day, newer: days[i - 1]?.iso, older: days[i + 1]?.iso } }));
 }
-const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
-const d = post.data;
+const { day, newer, older } = Astro.props;
 ---
-<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
-  <article class="post dg-report dg-daily">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / Daily charts</nav>
-    <header class="post-head">
-      <p class="mono dg-kicker">Daily charts</p>
-      <h1>{d.title}</h1>
-      <p class="mono secondary"><time datetime={isoDate(d.date)}>{formatDate(d.date)}</time> · DorkGraphs, from Uncle Buck&rsquo;s Laboratory · {d.evidence}{d.draft && ' · Draft'}</p>
-      <nav aria-label="Charts on this page"><ol class="dg-toc">{d.charts.map((c) => <li><a href={`#${c.id}`}>{c.headline}</a></li>)}</ol></nav>
-    </header>
-    <div class="post-body"><Content /></div>
-    {(newer || older) && (
-      <nav class="day-nav mono" aria-label="Other days">
-        {older && <a href={`/dorkgraphs/daily/${older}`}>Earlier: {formatDate(new Date(older))}</a>}
-        {newer && <a href={`/dorkgraphs/daily/${newer}`}>Later: {formatDate(new Date(newer))}</a>}
-      </nav>
-    )}
-  </article>
+<Base title={day.title} description={day.summary} article={{ date: day.date, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <div class="day-head">
+    <h1><time datetime={day.iso}>{day.title}</time></h1>
+    <nav class="day-nav" aria-label="Days">
+      {older && <a href={`/dorkgraphs/daily/${older}`}><span class="visually-hidden">Earlier day: </span>{slashDate(older)}</a>}
+      <a href="/dorkgraphs#days">All days</a>
+      {newer && <a href={`/dorkgraphs/daily/${newer}`}><span class="visually-hidden">Later day: </span>{slashDate(newer)}</a>}
+    </nav>
+  </div>
+  <Slides day={day} />
 </Base>

@@ -40,7 +40,6 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
       { label: 'Human check', pending: true, text: 'Who reviews what before it ships.' },
     ],
     methodsUrl: 'https://github.com/unclebuck20/denver-dashboard',
-    secondaryLink: { label: 'Open the map', href: 'https://unclebuck20.github.io/denver-dashboard/map.html' },
   },
   'ai-money-report': {
     facts: [
@@ -102,8 +101,8 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
   },
   dorkgraphs: {
     facts: [
-      { label: 'Where', value: 'Reports here, posts on Instagram @dorkgraphs' },
-      { label: 'Cadence', value: 'One report a week' },
+      { label: 'Where', value: 'Here every day, posts on Instagram @dorkgraphs' },
+      { label: 'Cadence', value: 'One set of charts a day' },
       { label: 'Launch', value: 'January 11, 2027' },
       { label: 'Price', value: 'Free' },
     ],
@@ -117,9 +116,8 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
         label: 'Checks',
         text: 'Reviewers run as separate agents and never grade their own work: one tests every finding, one checks every chart is clear and honest, one scores the finished post.',
       },
-      { label: 'Human check', text: 'A person gives final approval on every report and post.' },
+      { label: 'Human check', text: 'A person gives final approval on every set of charts and post.' },
     ],
-    secondaryLink: { label: 'Read the reports', href: '/dorkgraphs' },
   },
 };
 
