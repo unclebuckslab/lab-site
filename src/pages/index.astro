@@ -35,7 +35,7 @@ const asking = projects.filter((p) => p.question);
   )}
 
   {more.length > 0 && (
-    <section class="band" aria-labelledby="charts">
+    <section class="band band-tint" aria-labelledby="charts">
       <div class="wrap">
         <div class="band-head"><h2 id="charts" class="band-title">More charts</h2><a class="more" href="/dorkgraphs#days">Every day of DorkGraphs</a></div>
         <ul class="strip">
@@ -61,7 +61,7 @@ const asking = projects.filter((p) => p.question);
     </section>
   )}
 
-  <section class="band band-tint" aria-labelledby="work">
+  <section class="band" aria-labelledby="work">
     <div class="wrap">
       <div class="band-head"><h2 id="work" class="band-title">Projects</h2><a class="more" href="/projects">All projects</a></div>
       <ProjectsOverview />

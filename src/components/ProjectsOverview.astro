@@ -1,16 +1,23 @@
 ---
-// Projects: the live one as a working tool, the rest as plain entries. A project with nothing to show yet
-// gets words, not a made-up picture.
+// Projects: Denver as a working tool, the rest each with one whole thing from the project beside its words.
 import { Image } from 'astro:assets';
+import '@fontsource-variable/inter';
+import '../styles/dorkgraphs.css';
 import { getProjects, stageLine } from '../lib/projects';
-import DenverTool from './DenverTool.astro';
+import { getCharts } from '../lib/charts';
 import { projectPage } from '../data/project-pages';
+import DenverTool from './DenverTool.astro';
+import ChartSheet from './ChartSheet.astro';
+import SampleCard from './SampleCard.astro';
+import SampleClaims from './SampleClaims.astro';
+import trip from '../assets/projects/outings-trip.png';
 interface Props { heading?: 'h2' | 'h3' }
 const { heading: H = 'h3' } = Astro.props;
 const projects = getProjects();
-const live = projects.find((p) => !p.inLab && !p.retired);
+const live = projects.find((p) => p.id === 'denver-sales');
 const liveFigure = live && projectPage(live.id)?.figure;
 const rest = projects.filter((p) => p !== live);
+const [chart] = await getCharts();
 ---
 {live && (
   <article class="live">
@@ -29,6 +36,12 @@ const rest = projects.filter((p) => p !== live);
       <H><a href={`/projects/${p.id}`}>{p.name}</a></H>
       <p>{p.summary}</p>
       <p class="stage">{stageLine(p)}</p>
+      <div class="lab-thing">
+        {p.id === 'dorkgraphs' && chart && <ChartSheet chart={chart} />}
+        {p.id === 'ai-money-report' && <SampleClaims />}
+        {p.id === 'congress-cards' && <SampleCard />}
+        {p.id === 'annual-outings' && <Image class="trip-card" src={trip} width={350} densities={[1, 2]} alt="A trip in the app: Catskills cabin, dates, your own estimate of $860, and the buttons I'm in, Maybe and Can't. Made-up crew." />}
+      </div>
     </li>
   ))}
 </ul>

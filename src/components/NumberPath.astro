@@ -1,0 +1,18 @@
+---
+// The AI Money Report's method as one number's route from a filing to an issue. Method facts from its handbook.
+import SampleClaims from './SampleClaims.astro';
+const steps = [
+  { name: 'Filing', text: 'A company tells the SEC it raised $40 million. A scheduled job collects the filing.' },
+  { name: 'Reading', text: 'An AI reader works out what the company does. It has to quote the words it relied on, and code checks that the quote is really there.' },
+  { name: 'Checking', text: 'Code checks the number against the rest of the data and keeps it out of any total that would count it twice.' },
+  { name: 'Drafting', text: 'Agents draft the issue. Every figure is checked against the data file, and every claim gets a label.' },
+  { name: 'Sign-off', text: 'A person approves, fixes, cuts or questions the passages that need a decision. Only then can it ship.' },
+];
+---
+<section class="project-section" aria-labelledby="path">
+  <h2 id="path">How one number gets in</h2>
+  <div class="path">
+    <ol>{steps.map((s) => <li><h3>{s.name}</h3><p>{s.text}</p></li>)}</ol>
+    <SampleClaims />
+  </div>
+</section>

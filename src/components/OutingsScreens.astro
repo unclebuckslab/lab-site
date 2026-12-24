@@ -1,0 +1,19 @@
+---
+// The pilot build's own screens, run with a made-up crew. Captured Dec 24, 2026.
+import { Image } from 'astro:assets';
+import home from '../assets/projects/outings-home.png';
+import money from '../assets/projects/outings-money.png';
+import pick from '../assets/projects/outings-pick.png';
+const screens = [
+  { src: home, alt: 'Crew page for The Sample Six: year 3, fall 2027. The next thing to do is rate 3 trips, with upcoming dates below.', text: 'Everyone sees the one thing needed from them.' },
+  { src: money, alt: 'Question 2 of 4: what can you spend on the trip, flights included? A lock and the words "Only you see this."', text: 'Money answers stay private.' },
+  { src: pick, alt: "Pick the trip: a Catskills cabin with dates, your own estimate of $860 and the buttons I'm in, Maybe and Can't.", text: 'Each trip shows what it would cost you, from where you live.' },
+];
+---
+<section class="project-section" aria-labelledby="screens">
+  <h2 id="screens">The app so far</h2>
+  <ul class="screens">
+    {screens.map((s) => <li><Image src={s.src} alt={s.alt} widths={[390, 780]} sizes="(min-width: 52rem) 20rem, 80vw" /><p>{s.text}</p></li>)}
+  </ul>
+  <p class="secondary">Screens from the pilot build with a made-up crew, December 24, 2026.</p>
+</section>
