@@ -37,7 +37,7 @@ const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
 const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
 const projects = getProjects();
-const inProjects = path === '/projects' || path.startsWith('/projects/');
+const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver)(\/|$)/.test(path);
 const year = new Date().getFullYear();
 const home = new URL('/', Astro.site).href;
 const lab = { '@type': 'Organization', '@id': `${home}#lab`, name: siteName, url: home };

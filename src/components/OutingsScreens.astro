@@ -12,7 +12,7 @@ const screens = [
 ---
 <section class="project-section" aria-labelledby="screens">
   <h2 id="screens">The app so far</h2>
-  <ul class="screens">
+  <ul class="screens" tabindex="0" aria-label="Screens from the app">
     {screens.map((s) => <li><Image src={s.src} alt={s.alt} widths={[390, 780]} sizes="(min-width: 52rem) 20rem, 80vw" /><p>{s.text}</p></li>)}
   </ul>
   <p class="secondary">Screens from the pilot build with a made-up crew, December 24, 2026.</p>

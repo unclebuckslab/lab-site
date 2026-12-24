@@ -17,7 +17,9 @@ const projects = getProjects();
 const live = projects.find((p) => p.id === 'denver-sales');
 const liveFigure = live && projectPage(live.id)?.figure;
 const rest = projects.filter((p) => p !== live);
-const [chart] = await getCharts();
+// The home page already shows the first four charts, so this one is the fifth when the day has one.
+const charts = await getCharts();
+const chart = charts[4] ?? charts[0];
 ---
 {live && (
   <article class="live">
