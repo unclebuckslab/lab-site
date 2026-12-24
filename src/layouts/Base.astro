@@ -93,7 +93,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
                   {projects.map((p) => (
                     <li><a href={`/projects/${p.id}`} aria-current={path === `/projects/${p.id}` ? 'page' : undefined}>{p.name}</a></li>
                   ))}
-                  <li class="menu-all"><a href="/dorkgraphs" aria-current={path === '/dorkgraphs' ? 'page' : undefined}>DorkGraphs reports</a></li>
+                  <li class="menu-all"><a href="/dorkgraphs" aria-current={path === '/dorkgraphs' ? 'page' : undefined}>DorkGraphs by day</a></li>
                   <li><a href="/ai-money-report" aria-current={path === '/ai-money-report' ? 'page' : undefined}>AI Money Report issues</a></li>
                   <li class="menu-all"><a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>All work</a></li>
                 </ul>

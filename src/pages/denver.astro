@@ -1,0 +1,14 @@
+---
+// The Denver tool's own address (decision 2026-11-25-denver-stable-url).
+import Base from '../layouts/Base.astro';
+import DenverTool from '../components/DenverTool.astro';
+import { getProjects } from '../lib/projects';
+const project = getProjects().find((p) => p.id === 'denver-sales')!;
+---
+<Base title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name}>
+  <div class="page-head tool-head">
+    <h1>{project.name}</h1>
+    <p class="lede">{project.summary} <a href="/projects/denver-sales#how">How it&rsquo;s made</a></p>
+  </div>
+  <DenverTool />
+</Base>

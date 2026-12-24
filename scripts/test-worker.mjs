@@ -1,6 +1,6 @@
 // Tests for worker/index.js with a fake beehiiv. Run: npm run test:worker
 import assert from 'node:assert/strict';
-import { subscribe } from '../worker/index.js';
+import { subscribe, denver } from '../worker/index.js';
 
 const env = { BEEHIIV_API_KEY: 'k', BEEHIIV_PUBLICATION_ID: 'pub_x', SIGNUPS_OPEN: 'false' };
 const post = (host, fields, headers = {}) =>
@@ -45,5 +45,24 @@ await t('beehiiv failure goes to error', async () => {
 await t('cross-site post and GET are refused', async () => {
   assert.equal((await subscribe(post(preview, { email: 'a@b.co' }, { Origin: 'https://evil.example' }), env, fakeBeehiiv())).status, 403);
   assert.equal((await subscribe(new Request(`https://${preview}/api/subscribe`), env, fakeBeehiiv())).status, 405);
+});
+const tool = (path, init) => new Request(`https://unclebuckslab.com/denver/tool/${path}`, init);
+const upstream = (status = 200, type = 'text/html') => { const calls = []; const f = async (url, init) => { calls.push({ url, init }); return new Response(status === 304 ? null : 'body', { status, headers: { 'Content-Type': type, ETag: '"1"', 'Set-Cookie': 'x=1' } }); }; f.calls = calls; return f; };
+await t('denver tool files come from its own build, without extra headers', async () => {
+  const f = upstream(200, 'application/json'); const r = await denver(tool('data.json?x=1'), {}, f);
+  assert.equal(f.calls[0].url, 'https://unclebuck20.github.io/denver-dashboard/data.json');
+  assert.deepEqual([r.status, r.headers.get('Content-Type'), r.headers.get('ETag'), r.headers.get('Set-Cookie')], [200, 'application/json', '"1"', null]);
+  await denver(tool(''), {}, f); assert.match(f.calls[1].url, /\/index\.html$/);
+});
+await t('denver tool passes a not-modified answer through', async () => {
+  const f = upstream(304); const r = await denver(tool('data.json', { headers: { 'If-None-Match': '"1"' } }), {}, f);
+  assert.equal(r.status, 304); assert.equal(f.calls[0].init.headers['If-None-Match'], '"1"');
+});
+await t('denver tool serves only its own files', async () => {
+  for (const p of ['secret.txt', 'js/a/b.js', 'js/%2e%2e/x.js', '//evil.example/x.js']) { const f = upstream(); assert.equal((await denver(tool(p), {}, f)).status, 404); assert.equal(f.calls.length, 0); }
+  assert.equal((await denver(tool('', { method: 'POST' }), {}, upstream())).status, 405);
+});
+await t('denver tool says so when it cannot load, and nothing caches that', async () => {
+  for (const f of [upstream(500), async () => { throw new Error('down'); }]) { const r = await denver(tool(''), {}, f); assert.equal(r.status, 502); assert.equal(r.headers.get('Cache-Control'), 'no-store'); }
 });
 console.log(`worker: ${n} tests pass`);

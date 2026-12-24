@@ -5,8 +5,9 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getReports } from '../../lib/dorkgraphs';
 import { formatDate } from '../../lib/thoughts';
-import { readMinutes, getPieces } from '../../lib/pieces';
-import PieceList from '../../components/PieceList.astro';
+import { readMinutes } from '../../lib/pieces';
+import { getDays, slashDate } from '../../lib/days';
+import DayList from '../../components/DayList.astro';
 
 export async function getStaticPaths() {
   const reports = await getReports();
@@ -16,11 +17,12 @@ export async function getStaticPaths() {
 const { report } = Astro.props;
 const { Content } = await render(report);
 const d = report.data;
-const more = (await getPieces()).filter((p) => p.projects.includes('dorkgraphs') && p.type !== 'notebook' && p.href !== `/dorkgraphs/${report.id}`).slice(0, 3);
+const iso = d.date.toISOString().slice(0, 10);
+const days = (await getDays()).slice(0, 3);
 ---
 <Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <article class="post dg-report">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / Report {String(d.number).padStart(3, '0')}</nav>
+    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / <a href={`/dorkgraphs/daily/${iso}`}>{slashDate(iso)}</a></nav>
     <header class="post-head">
       {d.format && <p class="mono dg-kicker">{d.format}</p>}
       <h1>{d.title}</h1>
@@ -33,7 +35,5 @@ const more = (await getPieces()).filter((p) => p.projects.includes('dorkgraphs')
     </header>
     <div class="post-body"><Content /></div>
   </article>
-  {more.length > 0 && (
-    <section class="project-section" aria-labelledby="more"><h2 id="more">More from DorkGraphs</h2><PieceList pieces={more} label="More from DorkGraphs" heading="h3" summaries={false} /></section>
-  )}
+  <section class="project-section" aria-labelledby="more"><h2 id="more">More from DorkGraphs</h2><DayList days={days} /></section>
 </Base>

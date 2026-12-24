@@ -3,26 +3,26 @@ import '@fontsource-variable/inter';
 import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
 import Pending from '../../components/Pending.astro';
-import PieceList from '../../components/PieceList.astro';
-import ChartSheet from '../../components/ChartSheet.astro';
-import { getCharts } from '../../lib/charts';
-import { getPieces } from '../../lib/pieces';
+import Slides from '../../components/Slides.astro';
+import DayList from '../../components/DayList.astro';
+import { getDays } from '../../lib/days';
 
-const pieces = (await getPieces()).filter((p) => p.type === 'report' || p.type === 'daily');
-const charts = (await getCharts()).slice(0, 3);
+const days = await getDays();
+const [today] = days;
 ---
-<Base title="DorkGraphs" description="Reports on the numbers behind living in America now, from Uncle Buck's Laboratory." feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
-  <div class="page-head">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/projects/dorkgraphs">About DorkGraphs</a></nav>
+<Base title="DorkGraphs" description="The numbers behind living in America now, one set of charts a day." feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <div class="page-head dork-head">
     <h1>DorkGraphs</h1>
     <p class="lede">The numbers behind living in America now. <Pending /></p>
-    <p class="mono feed"><a href="/dorkgraphs/rss.xml">RSS feed</a></p>
+    <p class="feed"><a href="/projects/dorkgraphs">How it&rsquo;s made</a> <a href="/dorkgraphs/rss.xml">RSS feed</a></p>
   </div>
-  {charts.length > 0 && (
-    <ul class="strip" aria-label="Newest charts">
-      {charts.map((c) => <li><h2><a href={c.href}>{c.title}</a></h2><ChartSheet chart={c} /></li>)}
-    </ul>
-  )}
-  {pieces.length === 0 && <p class="mono secondary empty">No reports yet.</p>}
-  {pieces.length > 0 && <PieceList pieces={pieces} label="Reports and daily charts" />}
+  {today ? (
+    <Fragment>
+      <section aria-labelledby="today">
+        <h2 id="today" class="today"><a href={today.href}><time datetime={today.iso}>{today.title}</time></a></h2>
+        <Slides day={today} heading="h3" />
+      </section>
+      <section class="project-section" aria-labelledby="days"><h2 id="days">Every day</h2><DayList days={days} /></section>
+    </Fragment>
+  ) : <p class="secondary empty">No charts yet.</p>}
 </Base>
