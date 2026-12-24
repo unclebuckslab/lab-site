@@ -1,0 +1,14 @@
+---
+// One chart, whole: units on top, source underneath, on DorkGraphs' own paper. `size="small"` always uses the
+// phone drawing, whose type stays readable in a narrow column.
+import type { Chart } from '../lib/charts';
+interface Props { chart: Chart; size?: 'lead' | 'small' }
+const { chart, size = 'small' } = Astro.props;
+const drawing = size === 'lead' ? chart.wide + chart.narrow : chart.narrow.replace('dg-svg dg-narrow', 'dg-svg');
+---
+<div class={`sheet sheet-${size}`}>
+  <p class="sheet-sub" set:html={chart.sub} />
+  <div set:html={drawing} />
+  {chart.alt && <p class="visually-hidden" set:html={chart.alt} />}
+  <p class="sheet-source" set:html={size === 'lead' && chart.foot ? `${chart.foot} ${chart.source}` : chart.source} />
+</div>

@@ -1,0 +1,32 @@
+---
+// Projects: the live one with its real screen, the rest as plain entries. A project with nothing to show yet
+// gets words, not a made-up picture.
+import { Image } from 'astro:assets';
+import { getProjects, stageLine } from '../lib/projects';
+import { projectPage } from '../data/project-pages';
+interface Props { heading?: 'h2' | 'h3' }
+const { heading: H = 'h3' } = Astro.props;
+const projects = getProjects();
+const live = projects.find((p) => !p.inLab && !p.retired);
+const liveFigure = live && projectPage(live.id)?.figure;
+const rest = projects.filter((p) => p !== live);
+---
+{live && (
+  <article class="live">
+    <div class="live-text">
+      <H><a href={`/projects/${live.id}`}>{live.name}</a></H>
+      <p>{live.summary}</p>
+      {live.publicUrl && <p><a class="button primary" href={live.publicUrl}>Open the dashboard</a></p>}
+    </div>
+    {liveFigure && <a class="live-media" href={`/projects/${live.id}`} tabindex="-1" aria-hidden="true"><Image src={liveFigure.src} alt="" widths={[600, 1200, 1800]} sizes="(min-width: 56rem) 46rem, 100vw" /></a>}
+  </article>
+)}
+<ul class="lab-list">
+  {rest.map((p) => (
+    <li>
+      <H><a href={`/projects/${p.id}`}>{p.name}</a></H>
+      <p>{p.summary}</p>
+      <p class="stage">{stageLine(p)}</p>
+    </li>
+  ))}
+</ul>

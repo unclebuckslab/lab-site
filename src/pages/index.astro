@@ -1,91 +1,75 @@
 ---
-import { Image } from 'astro:assets';
 import '@fontsource-variable/inter';
 import '../styles/dorkgraphs.css';
 import Base from '../layouts/Base.astro';
-import Pending from '../components/Pending.astro';
-import PieceList from '../components/PieceList.astro';
-import ProjectTile from '../components/ProjectTile.astro';
+import ChartSheet from '../components/ChartSheet.astro';
+import ProjectsOverview from '../components/ProjectsOverview.astro';
 import NotebookEntry from '../components/NotebookEntry.astro';
-import denverMap from '../assets/projects/denver-sales-map.jpg';
 import { getProjects } from '../lib/projects';
-import { getReports } from '../lib/dorkgraphs';
 import { formatDate } from '../lib/thoughts';
-import { getPieces, getNotebook, firstChart, isoDate } from '../lib/pieces';
-import { isPreview } from '../lib/env';
+import { getNotebook, isoDate } from '../lib/pieces';
+import { getCharts } from '../lib/charts';
 
+const [lead, ...others] = await getCharts();
+const more = others.slice(0, 3);
 const projects = getProjects();
-const feature = (await getReports()).find((r) => firstChart(r.body));
-const featureHref = feature && `/dorkgraphs/${feature.id}`;
-const recent = (await getPieces()).filter((p) => p.type !== 'notebook' && p.href !== featureHref).slice(0, 5);
 const [note] = await getNotebook();
 const asking = projects.filter((p) => p.question);
 ---
 <Base bleed>
   <h1 class="visually-hidden">Uncle Buck's Laboratory</h1>
 
-  <section class="band band-fir hero" aria-label="About the lab">
-    <div class="wrap hero-grid">
-      <div class="hero-text">
-        <p class="hero-line">An independent research lab exploring AI's capabilities.</p>
-        <p class="mono"><a href="/about">Run by Uncle Buck</a></p>
-      </div>
-      <figure class="hero-media">
-        <div class="hero-crop"><Image src={denverMap} alt="Map of Denver neighborhoods with one dot per home sold, shaded by price." widths={[600, 1200, 1761]} sizes="(min-width: 56rem) 46rem, 100vw" loading="eager" /></div>
-        <figcaption class="mono">Single-family home sales in 17 Denver neighborhoods since 2015. <a href="/projects/denver-sales">See the project</a></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  {feature && (
-    <section class="band" aria-labelledby="feature">
-      <div class="wrap">
-        <p class="mono band-label">Latest from the lab</p>
-        <article class="feature">
-          <div class="feature-text">
-            <p class="mono piece-meta">DorkGraphs · <time datetime={isoDate(feature.data.date)}>{formatDate(feature.data.date)}</time></p>
-            <h2 id="feature"><a href={featureHref}>{feature.data.title}</a></h2>
-            <p>{feature.data.dek}</p>
-          </div>
-          <div class="feature-chart dg-frame" set:html={firstChart(feature.body)} />
-        </article>
+  {lead && (
+    <section class="band band-fir front" aria-labelledby="front">
+      <div class="wrap front-grid">
+        <div class="front-text">
+          <h2 id="front"><a href={lead.href}>{lead.title}</a></h2>
+          {lead.dek && <p>{lead.dek}</p>}
+          <p class="front-date">DorkGraphs, <time datetime={isoDate(lead.date)}>{formatDate(lead.date)}</time></p>
+        </div>
+        <ChartSheet chart={lead} size="lead" />
       </div>
     </section>
   )}
 
-  {(asking.length > 0 || isPreview) && (
+  {more.length > 0 && (
+    <section class="band" aria-labelledby="charts">
+      <div class="wrap">
+        <div class="band-head"><h2 id="charts" class="band-title">More charts</h2><a class="more" href="/dorkgraphs">All DorkGraphs charts</a></div>
+        <ul class="strip">
+          {more.map((c) => (
+            <li>
+              <h3><a href={c.href}>{c.title}</a></h3>
+              <ChartSheet chart={c} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {asking.length > 0 && (
     <section class="band band-slate" aria-labelledby="asking">
       <div class="wrap">
         <h2 id="asking" class="band-title">What the lab is asking</h2>
-        {asking.length > 0 ? (
-          <ul class="questions">
-            {asking.map((p) => <li><a href={`/projects/${p.id}`}><span class="question">{p.question}</span><span class="mono">{p.name}</span></a></li>)}
-          </ul>
-        ) : <p><Pending>One question per project, in Uncle Buck's words. This section stays off the live site until they're written</Pending></p>}
+        <ul class="questions">
+          {asking.map((p) => <li><a href={`/projects/${p.id}`}><span class="question">{p.question}</span><span>{p.name}</span></a></li>)}
+        </ul>
       </div>
     </section>
   )}
 
-  <section class="band" aria-labelledby="work">
+  <section class="band band-tint" aria-labelledby="work">
     <div class="wrap">
-      <div class="band-head"><h2 id="work" class="band-title">Work</h2><a class="mono more" href="/projects">All work</a></div>
-      <ul class="tiles">{projects.map((project) => <ProjectTile project={project} />)}</ul>
+      <div class="band-head"><h2 id="work" class="band-title">Projects</h2><a class="more" href="/projects">All projects</a></div>
+      <ProjectsOverview />
     </div>
   </section>
 
-  {recent.length > 0 && (
-    <section class="band band-tint" aria-labelledby="recent">
-      <div class="wrap">
-        <div class="band-head"><h2 id="recent" class="band-title">Recent pieces</h2><a class="mono more" href="/latest">Everything published</a></div>
-        <PieceList pieces={recent} label="Recent pieces" heading="h3" summaries={false} />
-      </div>
-    </section>
-  )}
-
   {note && (
-    <section class="band band-moss" aria-labelledby="notebook">
+    <section class="band" aria-labelledby="notebook">
       <div class="wrap">
-        <div class="band-head"><h2 id="notebook" class="band-title">From the notebook</h2><a class="mono more" href="/notebook">All entries</a></div>
+        <div class="band-head"><h2 id="notebook" class="band-title">From the lab notebook</h2><a class="more" href="/notebook">All entries</a></div>
         <NotebookEntry entry={note} heading="h3" />
       </div>
     </section>
