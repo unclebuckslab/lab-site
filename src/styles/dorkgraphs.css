@@ -34,9 +34,6 @@
 .dg-slides { list-style: none; margin: 1rem 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
 .dg-slides img { display: block; width: 100%; height: auto; border: var(--size-rule) solid var(--color-rule-strong); }
 
-/* Charts used as a picture on other pages */
-/* #F5F2EB is DorkGraphs' own paper color (dorkgraphs templates/tokens.json), not a lab token. */
-.feature-chart, .visual-chart { background: #F5F2EB; }
 
 /* Daily charts: one day's run on one page */
 .dg-toc { margin: 1rem 0 0; padding-left: 1.4rem; font-size: 1rem; }
@@ -52,3 +49,16 @@
 .dg-daily .dg-fig-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .dg-daily .dg-figure { margin: 1.25rem 0 0; }
 .dg-daily .dg-data, .dg-daily .dg-more { margin-top: 0; }
+
+/* A whole chart on its paper, used on the home page. Ink colors are DorkGraphs' own, the same in light and dark. */
+.sheet { background: #F5F2EB; color: #1B1E23; font-family: 'Inter Variable', 'Inter', var(--font-sans); border: var(--size-rule) solid var(--color-rule-strong); padding: 0.9rem 0.5rem 0.8rem; }
+.sheet svg { display: block; width: 100%; height: auto; }
+.sheet svg.dg-narrow { display: none; }
+@media (max-width: 40rem) { .sheet svg.dg-wide { display: none; } .sheet svg.dg-narrow { display: block; } }
+.sheet p.sheet-sub, .sheet p.sheet-source { margin: 0; padding-inline: 0.6rem; max-width: none; line-height: 1.4; }
+.sheet p.sheet-sub { font-size: 0.9375rem; font-weight: 600; }
+.sheet p.sheet-source { font-size: 0.8125rem; color: #4A4E55; }
+.sheet-lead { padding: 1.25rem 0.75rem 1.1rem; }
+.sheet-lead p.sheet-sub { font-size: 1.0625rem; }
+.strip .sheet { height: 100%; display: flex; flex-direction: column; }
+.strip .sheet-source { margin-top: auto !important; }

@@ -4,13 +4,12 @@ import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
 import Pending from '../../components/Pending.astro';
 import PieceList from '../../components/PieceList.astro';
-import { getReports } from '../../lib/dorkgraphs';
-import { formatDate } from '../../lib/thoughts';
-import { getPieces, firstChart, isoDate } from '../../lib/pieces';
+import ChartSheet from '../../components/ChartSheet.astro';
+import { getCharts } from '../../lib/charts';
+import { getPieces } from '../../lib/pieces';
 
 const pieces = (await getPieces()).filter((p) => p.type === 'report' || p.type === 'daily');
-const lead = (await getReports()).find((r) => firstChart(r.body));
-const rest = pieces.filter((p) => p.href !== `/dorkgraphs/${lead?.id}`);
+const charts = (await getCharts()).slice(0, 3);
 ---
 <Base title="DorkGraphs" description="Reports on the numbers behind living in America now, from Uncle Buck's Laboratory." feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <div class="page-head">
@@ -19,16 +18,11 @@ const rest = pieces.filter((p) => p.href !== `/dorkgraphs/${lead?.id}`);
     <p class="lede">The numbers behind living in America now. <Pending /></p>
     <p class="mono feed"><a href="/dorkgraphs/rss.xml">RSS feed</a></p>
   </div>
-  {lead && (
-    <article class="feature">
-      <div class="feature-text">
-        <p class="mono piece-meta">{lead.data.format} · <time datetime={isoDate(lead.data.date)}>{formatDate(lead.data.date)}</time></p>
-        <h2><a href={`/dorkgraphs/${lead.id}`}>{lead.data.title}</a></h2>
-        <p>{lead.data.dek}</p>
-      </div>
-      <div class="feature-chart dg-frame" set:html={firstChart(lead.body)} />
-    </article>
+  {charts.length > 0 && (
+    <ul class="strip" aria-label="Newest charts">
+      {charts.map((c) => <li><h2><a href={c.href}>{c.title}</a></h2><ChartSheet chart={c} /></li>)}
+    </ul>
   )}
   {pieces.length === 0 && <p class="mono secondary empty">No reports yet.</p>}
-  {rest.length > 0 && <PieceList pieces={rest} label="Reports and daily charts" />}
+  {pieces.length > 0 && <PieceList pieces={pieces} label="Reports and daily charts" />}
 </Base>

@@ -6,9 +6,6 @@ import type { ImageMetadata } from 'astro';
 import denverChart from '../assets/projects/denver-sales-chart.jpg';
 
 export type ProjectPage = {
-  tile?: { src: ImageMetadata; alt: string };
-  /** For a project with no screen to show yet: one fact, set large. */
-  panel?: { big: string; small?: string };
   figure?: { src: ImageMetadata; alt: string; caption: string };
   facts: { label: string; value: string }[];
   /** `pending` rows are drafting notes: previews only. */
@@ -19,10 +16,6 @@ export type ProjectPage = {
 
 export const PROJECT_PAGES: Record<string, ProjectPage> = {
   'denver-sales': {
-    tile: {
-      src: denverChart,
-      alt: 'Chart of every sale price since 2015 in two Denver neighborhoods, with a rolling median line for each.',
-    },
     figure: {
       src: denverChart,
       alt: 'Chart of every sale price since 2015 in Washington Park and West Highland, with a rolling median line for each rising over time.',
@@ -50,7 +43,6 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
     secondaryLink: { label: 'Open the map', href: 'https://unclebuck20.github.io/denver-dashboard/map.html' },
   },
   'ai-money-report': {
-    panel: { big: 'Issue 001', small: 'January 11, 2027' },
     facts: [
       { label: 'Cadence', value: 'Every two weeks' },
       { label: 'Status', value: 'Practice issues' },
@@ -91,7 +83,6 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
     ],
   },
   'annual-outings': {
-    panel: { big: 'One crew, one trip a year' },
     facts: [
       { label: 'For', value: 'One crew, one trip a year' },
       { label: 'Status', value: 'Pilot with one group' },

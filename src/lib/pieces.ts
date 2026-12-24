@@ -70,11 +70,4 @@ export async function getDaily() {
   return entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 
-/** The first chart of a report page, as inline SVG, for use as its picture elsewhere. The heading beside it
- *  names it, so the drawing itself is hidden from screen readers. */
-export function firstChart(body = ''): string | undefined {
-  const frame = body.match(/<div class="dg-frame">([\s\S]*?)<\/div>/)?.[1];
-  return frame?.replace(/role="img" aria-labelledby="[^"]*"/g, 'aria-hidden="true" focusable="false"');
-}
-
 export const isoDate = (d: Date) => d.toISOString().slice(0, 10);

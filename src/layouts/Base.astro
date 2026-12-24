@@ -35,7 +35,7 @@ const {
 
 const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
 const projects = getProjects();
 const inProjects = path === '/projects' || path.startsWith('/projects/');
 const year = new Date().getFullYear();
@@ -83,6 +83,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span><span>Laboratory</span></a>
+        {path === '/' && <p class="tagline">An independent research lab exploring AI's capabilities.</p>}
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li>
