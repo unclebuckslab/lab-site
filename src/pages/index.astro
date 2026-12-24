@@ -1,26 +1,79 @@
 ---
+import '@fontsource-variable/inter';
+import '../styles/dorkgraphs.css';
 import Base from '../layouts/Base.astro';
-import LeadFeature from '../components/LeadFeature.astro';
-import WorkRow from '../components/WorkRow.astro';
+import ChartSheet from '../components/ChartSheet.astro';
+import ProjectsOverview from '../components/ProjectsOverview.astro';
+import NotebookEntry from '../components/NotebookEntry.astro';
 import { getProjects } from '../lib/projects';
+import { getNotebook } from '../lib/pieces';
+import { getCharts } from '../lib/charts';
+import { getDays } from '../lib/days';
 
+const [lead, ...others] = await getCharts();
+const [today] = await getDays();
+const more = others.slice(0, 3);
 const projects = getProjects();
-const lead = projects.find((p) => !p.inLab && !p.retired);
-const rest = projects.filter((p) => p !== lead);
-const num = (i: number) => String(i + 1).padStart(3, '0');
+const [note] = await getNotebook();
+const asking = projects.filter((p) => p.question);
 ---
-<Base>
+<Base bleed>
   <h1 class="visually-hidden">Uncle Buck's Laboratory</h1>
-  <div class="opening">
-    <p>A creative research lab: research, analysis and building in public, with AI agents doing the digging and a person checking the work.</p>
-    <span class="pending">[VOICE PENDING]</span>
-  </div>
 
-  <h2 class="visually-hidden" id="work">Work</h2>
-  {lead && <LeadFeature project={lead} number={num(0)} />}
-  {rest.length > 0 && (
-    <ul class="rows" aria-labelledby="work">
-      {rest.map((project, i) => <WorkRow project={project} number={num(i + 1)} />)}
-    </ul>
+  {lead && (
+    <section class="band band-fir front" aria-labelledby="front">
+      <div class="wrap front-grid">
+        <div class="front-text">
+          <h2 id="front"><a href={lead.href}>{lead.title}</a></h2>
+          {lead.dek && <p>{lead.dek}</p>}
+          <p class="front-date"><a href={today.href}><time datetime={today.iso}>{today.title}</time></a></p>
+          <p class="front-go"><a class="button" href={today.href}>{today.slides.length > 1 ? `See all ${today.slides.length} charts` : 'Read the explanation'}</a></p>
+        </div>
+        <ChartSheet chart={lead} size="lead" />
+      </div>
+    </section>
+  )}
+
+  {more.length > 0 && (
+    <section class="band band-tint" aria-labelledby="charts">
+      <div class="wrap">
+        <div class="band-head"><h2 id="charts" class="band-title">More charts</h2><a class="more" href="/dorkgraphs#days">Every day of DorkGraphs</a></div>
+        <ul class="strip">
+          {more.map((c) => (
+            <li>
+              <h3><a href={c.href}>{c.title}</a></h3>
+              <ChartSheet chart={c} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {asking.length > 0 && (
+    <section class="band band-slate" aria-labelledby="asking">
+      <div class="wrap">
+        <h2 id="asking" class="band-title">What the lab is asking</h2>
+        <ul class="questions">
+          {asking.map((p) => <li><a href={`/projects/${p.id}`}><span class="question">{p.question}</span><span>{p.name}</span></a></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="band" aria-labelledby="work">
+    <div class="wrap">
+      <div class="band-head"><h2 id="work" class="band-title">Projects</h2><a class="more" href="/projects">All projects</a></div>
+      <ProjectsOverview />
+    </div>
+  </section>
+
+  {note && (
+    <section class="band" aria-labelledby="notebook">
+      <div class="wrap">
+        <div class="band-head"><h2 id="notebook" class="band-title">From the lab notebook</h2><a class="more" href="/notebook">All entries</a></div>
+        <NotebookEntry entry={note} heading="h3" />
+      </div>
+    </section>
   )}
 </Base>

@@ -1,12 +1,15 @@
-// The lab site's Worker. It serves the static site and handles one route: POST /api/subscribe,
-// which passes a signup to beehiiv's API (decision 2026-11-21: no beehiiv script on the site).
+// The lab site's Worker. It serves the static site and handles two routes:
+// - POST /api/subscribe passes a signup to beehiiv's API (decision 2026-11-21: no beehiiv script on the site).
+// - GET /denver/tool/* serves the Denver tool from its own GitHub Pages build, so the tool runs on the lab's
+//   address and always has that Monday's data (decision 2026-11-25-denver-stable-url).
 //
 // Secrets (set in the Cloudflare dashboard, never in code): BEEHIIV_API_KEY, BEEHIIV_PUBLICATION_ID.
 // Var (wrangler.jsonc): SIGNUPS_OPEN. Until it is "true", signups are refused on the production
 // domain and only work on preview links, where they are tagged utm_source "preview" for deletion.
 
 const PRODUCTION_HOSTS = new Set(['unclebuckslab.com', 'www.unclebuckslab.com']);
-const LISTS = new Set(['dispatch', 'ai-money-report']);
+// One list at launch: the lab dispatch (decision 2026-11-21-site-build).
+const LISTS = new Set(['dispatch']);
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const redirect = (url, path) => Response.redirect(new URL(path, url).toString(), 303);
@@ -67,10 +70,38 @@ export async function subscribe(request, env, fetchImpl = fetch) {
   return redirect(url, '/signup/thanks');
 }
 
+const DENVER = 'https://unclebuck20.github.io/denver-dashboard/';
+// Only the files the tool is made of. Anything else is a 404.
+const DENVER_FILES = /^(index\.html|map\.html|data\.json|neighborhoods\.geojson|js\/[\w.-]+\.js|vendor\/[\w.-]+\.(js|css|txt))$/;
+
+export async function denver(request, env = {}, fetchImpl = fetch) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
+  const file = new URL(request.url).pathname.slice('/denver/tool/'.length) || 'index.html';
+  if (!DENVER_FILES.test(file)) return new Response('Not found', { status: 404 });
+
+  const headers = {};
+  const etag = request.headers.get('If-None-Match');
+  if (etag) headers['If-None-Match'] = etag;
+  let res;
+  try {
+    res = await fetchImpl((env.DENVER_ORIGIN ?? DENVER) + file, { headers, cf: { cacheEverything: true, cacheTtl: 900 } });
+  } catch (e) {
+    console.error(`denver: ${file} ${e}`);
+  }
+  if (!res || (!res.ok && res.status !== 304)) {
+    console.error(`denver: ${file} returned ${res?.status ?? 'nothing'}`);
+    return new Response('<!doctype html><html lang="en"><title>Denver tool</title><p style="font:16px/1.5 system-ui;padding:1rem">The Denver tool didn\'t load. Reload the page to try again.</p></html>', { status: 502, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+  const out = new Headers({ 'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Content-Security-Policy': "frame-ancestors 'self'" });
+  for (const h of ['Content-Type', 'ETag', 'Last-Modified']) if (res.headers.get(h)) out.set(h, res.headers.get(h));
+  return new Response(request.method === 'HEAD' || res.status === 304 ? null : res.body, { status: res.status, headers: out });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/subscribe') return subscribe(request, env);
+    if (url.pathname.startsWith('/denver/tool/')) return denver(request, env);
     return env.ASSETS.fetch(request);
   },
 };

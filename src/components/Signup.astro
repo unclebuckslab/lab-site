@@ -2,31 +2,18 @@
 // Email signup. The form posts to /api/subscribe (worker/index.js), which calls beehiiv's API. No beehiiv script.
 // Works without JavaScript. Until launch (src/lib/env.ts) it is live only on PR previews; the live site shows it disabled.
 import { signupsOpen } from '../lib/env';
-interface Props {
-  list: 'dispatch' | 'ai-money-report';
-}
+// One list at launch: the lab dispatch (decision 2026-11-21-site-build).
+import Pending from './Pending.astro';
 
-const { list } = Astro.props;
-
-const copy = {
-  dispatch: {
-    heading: 'The lab dispatch',
-    blurb: "What's happening in the lab, the week's best chart, where each project stands, and what we learned.",
-  },
-  'ai-money-report': {
-    heading: 'Get the AI Money Report',
-    blurb: 'A free report every two weeks on where the AI money goes, who wins, and who pays.',
-  },
-}[list];
-
-const id = `email-${list}`;
+const list = 'dispatch';
+const id = 'email-dispatch';
 ---
 <section class="signup" id={list} aria-labelledby={`${id}-heading`}>
   <div class="wrap">
     <div class="signup-text">
-      <p class="mono">Email newsletter · free · [cadence]</p>
-      <h2 id={`${id}-heading`}>{copy.heading}</h2>
-      <p>{copy.blurb} <span class="pending">[VOICE PENDING]</span></p>
+      <p class="mono">Email newsletter · free<Pending>cadence</Pending></p>
+      <h2 id={`${id}-heading`}>The lab dispatch</h2>
+      <p>What's happening in the lab, the week's best chart, where each project stands, and what we learned. <Pending /></p>
     </div>
     {signupsOpen ? (
       <form method="post" action="/api/subscribe">

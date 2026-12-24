@@ -1,0 +1,11 @@
+---
+// The shape of a Congress Card with no real member on it, until the LLC and insurance are in place
+// (decision 2026-12-24-site-rebuild).
+const parts = ['Campaign finance', 'Lobbying', 'Legislation', 'Votes'];
+---
+<div class="sample-card" role="img" aria-label={`Sample card layout: member name, state, chamber and party, then ${parts.join(', ').toLowerCase()}. No real member shown.`}>
+  <p class="secondary">Sample layout, no real member</p>
+  <p class="sample-name">Member name</p>
+  <p>State, chamber, party</p>
+  <dl>{parts.map((k) => <div><dt>{k}</dt><dd><span></span><span></span></dd></div>)}</dl>
+</div>

@@ -1,14 +1,22 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
+// Every published piece shares these fields, so Latest, the home page, project pages and RSS can list
+// them together (src/lib/pieces.ts). Drafts build in previews but never on the live site.
+const shared = {
+  title: z.string(),
+  date: z.coerce.date(),
+  updated: z.coerce.date().optional(),
+};
+
 // Thoughts: Garrett's writing. One Markdown file per post in src/content/thoughts/.
 const thoughts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/thoughts' }),
   schema: z.object({
-    title: z.string(),
-    date: z.coerce.date(),
+    ...shared,
     summary: z.string().optional(),
-    // Drafts build in previews but never on the live site.
+    // Project ids from the registry, to link a post to the work it is about.
+    projects: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
   }),
 });
@@ -18,16 +26,54 @@ const thoughts = defineCollection({
 const dorkgraphs = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/dorkgraphs' }),
   schema: z.object({
-    title: z.string(),
+    ...shared,
     dek: z.string(),
-    date: z.coerce.date(),
-    updated: z.coerce.date().optional(),
     number: z.number().int().positive(),
     format: z.string().optional(),
     evidence: z.string(),
-    // Drafts build in previews but never on the live site.
     draft: z.boolean().default(true),
   }),
 });
 
-export const collections = { thoughts, dorkgraphs };
+// DorkGraphs daily posts: every chart one daily run made, on one page. Written by dorkgraphs
+// pipeline/publish/publish_daily.py as YYYY-MM-DD.md. Merging the post's pull request publishes it.
+const dorkgraphsDaily = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/dorkgraphs-daily' }),
+  schema: z.object({
+    ...shared,
+    dek: z.string(),
+    evidence: z.string(),
+    charts: z.array(z.object({ id: z.string(), headline: z.string() })).min(1),
+    draft: z.boolean().default(false),
+  }),
+});
+
+// AI Money Report issues.
+const issues = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/issues' }),
+  schema: z.object({
+    ...shared,
+    number: z.number().int().positive(),
+    summary: z.string(),
+    evidence: z.string().optional(),
+    draft: z.boolean().default(true),
+  }),
+});
+
+// Lab notebook: what the agents did, what the founder checked, what broke (handbook principle 2).
+const notebook = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notebook' }),
+  schema: z.object({
+    ...shared,
+    // A registry project id, or "lab" for work on the lab itself.
+    project: z.string(),
+    did: z.string(),
+    checked: z.string().optional(),
+    broke: z.string(),
+    changed: z.string().optional(),
+    spend: z.string().optional(),
+    draft: z.boolean().default(true),
+  }),
+});
+
+export const collections = { thoughts, dorkgraphs, 'dorkgraphs-daily': dorkgraphsDaily, issues, notebook };

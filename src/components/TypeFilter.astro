@@ -1,0 +1,14 @@
+---
+import { PIECE_TYPES, type Piece, type PieceType } from '../lib/pieces';
+interface Props { pieces: Piece[]; current?: PieceType }
+const { pieces, current } = Astro.props;
+const types = (Object.keys(PIECE_TYPES) as PieceType[]).filter((t) => pieces.some((p) => p.type === t));
+---
+{types.length > 1 && (
+  <nav class="filter" aria-label="Filter by type">
+    <ul>
+      <li><a href="/latest" aria-current={current ? undefined : 'page'}>Everything</a></li>
+      {types.map((t) => <li><a href={`/latest/${PIECE_TYPES[t].slug}`} aria-current={t === current ? 'page' : undefined}>{PIECE_TYPES[t].plural}</a></li>)}
+    </ul>
+  </nav>
+)}

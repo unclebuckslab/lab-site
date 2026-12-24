@@ -16,6 +16,10 @@ interface Props {
   imageAlt?: string;
   /** Extra RSS feeds for this page's section, besides Thoughts. */
   feeds?: { title: string; href: string }[];
+  /** The page draws its own full-width bands, each with a .wrap inside. */
+  bleed?: boolean;
+  /** For a published piece: tells search engines what it is. */
+  article?: { date: Date; updated?: Date; type?: 'Article' | 'Report' };
 }
 
 const {
@@ -25,14 +29,27 @@ const {
   image = '/og/default.png',
   imageAlt = "Uncle Buck's Laboratory",
   feeds = [],
+  bleed = false,
+  article,
 } = Astro.props;
 
 const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
 const projects = getProjects();
-const inProjects = path === '/projects' || path.startsWith('/projects/');
+const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver)(\/|$)/.test(path);
 const year = new Date().getFullYear();
+const home = new URL('/', Astro.site).href;
+const lab = { '@type': 'Organization', '@id': `${home}#lab`, name: siteName, url: home };
+const jsonLd = article
+  ? {
+      '@context': 'https://schema.org', '@type': article.type ?? 'Article', headline: title, description,
+      datePublished: article.date.toISOString().slice(0, 10),
+      dateModified: (article.updated ?? article.date).toISOString().slice(0, 10),
+      url: new URL(Astro.url.pathname, Astro.site).href, image: new URL(image, Astro.site).href, author: lab, publisher: lab,
+    }
+  : path === '/' ? { '@context': 'https://schema.org', '@graph': [lab, { '@type': 'WebSite', name: siteName, url: home, publisher: { '@id': lab['@id'] } }] } : undefined;
+const current = (section: string) => (path === section || path.startsWith(`${section}/`) ? 'page' : undefined);
 ---
 <!doctype html>
 <html lang="en">
@@ -45,7 +62,7 @@ const year = new Date().getFullYear();
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
@@ -53,6 +70,8 @@ const year = new Date().getFullYear();
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    <link rel="alternate" type="application/rss+xml" title="Everything · Uncle Buck's Laboratory" href="/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="Thoughts · Uncle Buck's Laboratory" href="/thoughts/rss.xml" />
     {feeds.map((f) => <link rel="alternate" type="application/rss+xml" title={f.title} href={f.href} />)}
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -64,6 +83,7 @@ const year = new Date().getFullYear();
     <header class="site-header">
       <div class="wrap">
         <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span><span>Laboratory</span></a>
+        {path === '/' && <p class="tagline">An independent research lab exploring AI's capabilities.</p>}
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li>
@@ -73,27 +93,33 @@ const year = new Date().getFullYear();
                   {projects.map((p) => (
                     <li><a href={`/projects/${p.id}`} aria-current={path === `/projects/${p.id}` ? 'page' : undefined}>{p.name}</a></li>
                   ))}
+                  <li class="menu-all"><a href="/dorkgraphs" aria-current={path === '/dorkgraphs' ? 'page' : undefined}>DorkGraphs by day</a></li>
+                  <li><a href="/ai-money-report" aria-current={path === '/ai-money-report' ? 'page' : undefined}>AI Money Report issues</a></li>
                   <li class="menu-all"><a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>All work</a></li>
                 </ul>
               </details>
             </li>
-            <li><a href="/thoughts" aria-current={path === '/thoughts' || path.startsWith('/thoughts/') ? 'page' : undefined}>Thoughts</a></li>
+            <li><a href="/latest" aria-current={current('/latest')}>Latest</a></li>
+            <li><a href="/thoughts" aria-current={current('/thoughts')}>Thoughts</a></li>
             <li><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a></li>
           </ul>
         </nav>
       </div>
     </header>
 
-    <main id="main" class="wrap">
+    <main id="main" class={bleed ? undefined : 'wrap'}>
       <slot />
     </main>
-    {showDispatchSignup && <Signup list="dispatch" />}
+    {showDispatchSignup && <Signup />}
 
     <footer class="site-footer">
       <div class="wrap">
         <p class="mono">{year} {siteName}. Run by Uncle Buck.</p>
-        <nav aria-label="Legal">
+        <nav aria-label="Footer">
           <ul>
+            <li><a href="/notebook">Lab notebook</a></li>
+            <li><a href="/standards">Standards</a></li>
+            <li><a href="/rss.xml">RSS</a></li>
             <li><a href="/legal/privacy">Privacy</a></li>
             <li><a href="/legal/disclosures">Disclosures</a></li>
             <li><a href="/licenses/Fraunces-OFL.txt">Font licenses</a></li>

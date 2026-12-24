@@ -1,0 +1,108 @@
+---
+// A day of DorkGraphs as a slideshow: one chart and its explanation at a time. Buttons, arrow keys, a swipe or
+// the list underneath move through it, and each chart keeps its own link (#r031). Without JavaScript every
+// chart shows, one after another.
+import type { Day } from '../lib/days';
+interface Props { day: Day; heading?: 'h2' | 'h3' }
+const { day, heading: H = 'h2' } = Astro.props;
+const n = day.slides.length;
+---
+<dork-slides class="slides" role="group" aria-roledescription="slideshow" aria-label={day.title}>
+  {n > 1 && (
+    <div class="slides-bar">
+      <button type="button" data-go="-1">Previous</button>
+      <p class="slides-count"><span data-now>1</span> of {n}</p>
+      <button type="button" data-go="1">Next</button>
+      <button type="button" class="slides-full" data-full hidden>Full screen</button>
+    </div>
+  )}
+  <div class="slides-stage">
+    {day.slides.map((s, i) => (
+      <section class:list={['slide', i === 0 && 'on']} id={s.id} aria-roledescription="slide" aria-labelledby={`${s.id}-h`} data-title={s.title}>
+        <header>
+          <H id={`${s.id}-h`} tabindex="-1">{s.title}</H>
+          <p class="slide-dek">{s.dek}</p>
+        </header>
+        <div class="slide-chart" set:html={s.figure} />
+        <div class="slide-words">
+          <div set:html={s.words} />
+          {s.method && <details class="dg-more"><summary>Method and sources<span class="visually-hidden">: {s.title}</span></summary><div set:html={s.method} /></details>}
+          {s.href && <p><a class="more" href={s.href}>This chart&rsquo;s own page</a></p>}
+        </div>
+      </section>
+    ))}
+  </div>
+  {n > 1 && (
+    <nav class="slides-list" aria-label="Charts in this set">
+      <ol>{day.slides.map((s, i) => <li><a href={`#${s.id}`} aria-current={i === 0 ? 'true' : undefined}>{s.title}</a></li>)}</ol>
+    </nav>
+  )}
+  <p class="visually-hidden" role="status" data-say></p>
+</dork-slides>
+
+<script is:inline>document.currentScript.previousElementSibling.dataset.live = '';</script>
+<script>
+  class DorkSlides extends HTMLElement {
+    slides!: HTMLElement[];
+    at = 0;
+
+    connectedCallback() {
+      this.slides = [...this.querySelectorAll<HTMLElement>('.slide')];
+      if (this.slides.length < 2) return;
+      this.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => this.show(this.at + Number(b.dataset.go))));
+      this.querySelectorAll<HTMLAnchorElement>('.slides-list a').forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); this.show(i, { focus: true }); }));
+
+      document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        const el = e.target as HTMLElement;
+        if (el.closest('input, textarea, select, .dg-table-wrap, details[data-menu]')) return;
+        if (e.key === 'ArrowRight') this.show(this.at + 1);
+        else if (e.key === 'ArrowLeft') this.show(this.at - 1);
+      });
+
+      // A sideways swipe that starts outside anything that scrolls sideways itself.
+      const stage = this.querySelector<HTMLElement>('.slides-stage')!;
+      let from: { x: number; y: number } | null = null;
+      stage.addEventListener('touchstart', (e) => { from = e.touches.length === 1 && !(e.target as HTMLElement).closest('.dg-table-wrap') ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (!from) return;
+        const dx = e.changedTouches[0].clientX - from.x, dy = e.changedTouches[0].clientY - from.y;
+        from = null;
+        if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && !getSelection()?.toString()) this.show(this.at + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      const full = this.querySelector<HTMLButtonElement>('[data-full]')!;
+      if (document.fullscreenEnabled) {
+        full.hidden = false;
+        full.addEventListener('click', () => (document.fullscreenElement ? document.exitFullscreen() : this.requestFullscreen()));
+        document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
+      }
+
+      const fromHash = () => this.slides.findIndex((s) => `#${s.id}` === location.hash);
+      addEventListener('hashchange', () => { const i = fromHash(); if (i >= 0) this.show(i); });
+      const start = fromHash();
+      this.mark(Math.max(0, start));
+      if (start > 0) requestAnimationFrame(() => this.scrollIntoView());
+    }
+
+    mark(i: number) {
+      this.at = i;
+      this.slides.forEach((s, k) => s.classList.toggle('on', k === i));
+      this.querySelector('[data-now]')!.textContent = String(i + 1);
+      // aria-disabled, not disabled: a keyboard reader who reaches the end keeps their place.
+      this.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.setAttribute('aria-disabled', String(!this.slides[i + Number(b.dataset.go)])));
+      this.querySelectorAll('.slides-list a').forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    }
+
+    show(i: number, { focus = false } = {}) {
+      if (!this.slides[i] || i === this.at) return;
+      this.mark(i);
+      history.replaceState(null, '', `#${this.slides[i].id}`);
+      this.querySelector('[data-say]')!.textContent = `Chart ${i + 1} of ${this.slides.length}: ${this.slides[i].dataset.title}`;
+      if (document.fullscreenElement === this) this.scrollTo(0, 0);
+      else if (this.getBoundingClientRect().top < 0) this.scrollIntoView();
+      if (focus) this.slides[i].querySelector<HTMLElement>('[tabindex="-1"]')!.focus({ preventScroll: true });
+    }
+  }
+  customElements.define('dork-slides', DorkSlides);
+</script>

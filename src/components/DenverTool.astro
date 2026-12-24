@@ -1,0 +1,93 @@
+---
+// The Denver tool itself, running on the lab's address (worker/index.js serves /denver/tool/). The frame grows
+// to fit the dashboard, so the page scrolls as one; the map gets a fixed tall frame. `poster` loads the tool
+// only when asked, for pages where it isn't the main thing (its data is about 700 KB).
+interface Props { poster?: boolean }
+const { poster = false } = Astro.props;
+const TOOL = '/denver/tool/';
+---
+<denver-tool class="tool" data-src={TOOL}>
+  <div class="tool-bar">
+    <nav aria-label="Denver tool">
+      <a href={poster ? '/denver' : TOOL} data-view="" target={poster ? undefined : 'denver-tool'} aria-current={poster ? undefined : 'true'}>Prices</a>
+      <a href={poster ? '/denver#map' : `${TOOL}map.html`} data-view="map.html" target={poster ? undefined : 'denver-tool'}>Map</a>
+    </nav>
+    <p class="tool-status" role="status"></p>
+  </div>
+  {poster
+    ? <a class="tool-poster" href="/denver" data-load><slot /><span class="button primary">Start the tool here</span></a>
+    : <iframe class="tool-frame" name="denver-tool" src={TOOL} title="Denver neighborhood sales tool"></iframe>}
+</denver-tool>
+
+<script>
+  class DenverTool extends HTMLElement {
+    frame: HTMLIFrameElement | null = null;
+    status!: HTMLElement;
+    sizer?: ResizeObserver;
+
+    connectedCallback() {
+      this.status = this.querySelector('.tool-status')!;
+      this.frame = this.querySelector('iframe');
+      this.querySelectorAll<HTMLAnchorElement>('[data-view], [data-load]').forEach((a) =>
+        a.addEventListener('click', (e) => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          e.preventDefault();
+          this.open(a.dataset.view ?? '');
+        }),
+      );
+      if (!this.frame) return;
+      this.watch();
+      // A link such as /denver#n=washington-park or /denver#map opens that view.
+      const hash = location.hash.slice(1);
+      if (hash === 'map') this.open('map.html');
+      else if (hash.startsWith('n=')) this.open('', `#${hash}`);
+      else if (this.ready()) this.loaded();
+    }
+
+    ready() { return this.frame?.contentDocument?.readyState === 'complete' && this.frame.contentWindow!.location.pathname.startsWith(this.dataset.src!); }
+
+    open(view: string, hash = '') {
+      if (!this.frame) {
+        this.frame = Object.assign(document.createElement('iframe'), { className: 'tool-frame', title: 'Denver neighborhood sales tool' });
+        this.watch();
+        this.querySelector('.tool-poster')!.replaceWith(this.frame);
+        this.frame.focus();
+      }
+      this.status.textContent = 'Loading';
+      const url = this.dataset.src! + view + hash;
+      if (this.frame.contentWindow && this.frame.src) this.frame.contentWindow.location.replace(url);
+      else this.frame.src = url;
+      this.mark(view);
+    }
+
+    mark(view: string) {
+      this.querySelectorAll<HTMLElement>('[data-view]').forEach((a) => (a.dataset.view === view ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      this.toggleAttribute('data-map', view === 'map.html');
+    }
+
+    watch() { this.frame!.addEventListener('load', () => this.loaded()); }
+
+    loaded() {
+      const win = this.frame!.contentWindow!, doc = win.document;
+      if (win.location.href === 'about:blank') return;
+      this.status.textContent = '';
+      const map = win.location.pathname.endsWith('map.html');
+      this.mark(map ? 'map.html' : '');
+      if (location.pathname.replace(/\/$/, '') === '/denver') history.replaceState(null, '', map ? '#map' : win.location.hash || location.pathname);
+      // The page around the frame already carries the tool's name and the link to the map.
+      if (!map) doc.head.append(Object.assign(doc.createElement('style'), { textContent: 'header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wrap{padding-top:16px;padding-bottom:28px}.filters{margin-top:12px}' }));
+      this.sizer?.disconnect();
+      if (map) { this.frame!.style.height = ''; return; }
+      const fit = () => { this.frame!.style.height = `${Math.ceil(doc.body.getBoundingClientRect().height)}px`; };
+      this.sizer = new ResizeObserver(fit);
+      this.sizer.observe(doc.body);
+      fit();
+      // Opening a neighborhood swaps the page inside the frame: bring its top into view, and keep the address shareable.
+      win.addEventListener('hashchange', () => {
+        if (location.pathname.replace(/\/$/, '') === '/denver') history.replaceState(null, '', win.location.hash || location.pathname);
+        if (this.getBoundingClientRect().top < 0) this.scrollIntoView();
+      });
+    }
+  }
+  customElements.define('denver-tool', DenverTool);
+</script>

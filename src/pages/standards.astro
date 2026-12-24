@@ -1,0 +1,31 @@
+---
+import Base from '../layouts/Base.astro';
+// The seven principles come word for word from lab-hq handbook/PRINCIPLES.md, except that principle 2 drops
+// hours (decisions 2026-11-25-status-not-hours and 2026-12-24-site-rebuild). Change them there first.
+const principles = [
+  ['Show the work.', 'Every claim has a source. Methods are public.'],
+  ['Disclose the machine.', 'Every project page carries a lab notebook: AI spend, what the agents did, what the founder reviewed and approved, and what broke.'],
+  ['Name the downsides.', "Cover AI's costs (jobs, energy, concentration of power, errors) alongside its wins."],
+  ['Same standard for everyone.', "Bipartisan impartiality. Documented conduct only. Fact, stated claim and the lab's own read are labelled apart."],
+  ['A human approves anything public.', ''],
+  ['Credit people.', 'Artists, photographers, data sources, other writers. Pay for creative work where possible.'],
+  ['Light footprint.', 'Scheduled jobs over always-on compute, and the smallest model that does the job well. Report what the lab spends on AI.'],
+];
+---
+<Base title="Standards" description="The seven principles every project in the lab follows, how claims are labeled, and the corrections log.">
+  <div class="prose">
+    <h1>Standards</h1>
+    <p class="lede">Every project follows all seven.</p>
+    <ol class="principles">{principles.map(([t, d]) => <li><strong>{t}</strong> {d}</li>)}</ol>
+    <h2>How claims are labeled</h2>
+    <dl class="labels">
+      <div><dt>Fact</dt><dd>Taken from a source document, and linked to it.</dd></div>
+      <div><dt>Stated</dt><dd>What a company or person says.</dd></div>
+      <div><dt>Our read</dt><dd>The lab's own interpretation.</dd></div>
+      <div><dt>Official data</dt><dd>On DorkGraphs: the numbers come from a government or official statistical source.</dd></div>
+    </dl>
+    <h2 id="corrections">Corrections</h2>
+    <p>When we get something wrong, we fix it and say what changed. Corrections are listed here, newest first.</p>
+    <p class="mono">None so far.</p>
+  </div>
+</Base>

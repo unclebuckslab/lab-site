@@ -12,6 +12,8 @@ const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascrip
 
 const server = createServer(async (req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  // The Denver tool comes from its own repo through the Worker; here its frame gets a stand-in.
+  if (p.startsWith('/denver/tool/')) { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><html lang="en"><title>Denver tool</title><main><h1>Denver tool</h1></main></html>'); return; }
   if (p.endsWith('/')) p += 'index.html';
   if (!extname(p)) p += '.html';
   try {
@@ -43,6 +45,11 @@ for await (const path of pages(DIST)) {
       const context = await browser.newContext({ viewport, colorScheme });
       const page = await context.newPage();
       await page.goto(base + path, { waitUntil: 'networkidle' });
+      // Slideshows and folded sections hide most of a page: open everything, so every chart and note is checked.
+      await page.evaluate(() => {
+        document.querySelectorAll('[data-live]').forEach((el) => el.removeAttribute('data-live'));
+        document.querySelectorAll('main details').forEach((el) => { el.open = true; });
+      });
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
       for (const v of result.violations) {
         problems.push(`${path} [${colorScheme}, ${device}] ${v.id}: ${v.help} (${v.nodes.length}) e.g. ${v.nodes[0]?.target.join(' ')}`);
@@ -54,6 +61,35 @@ for await (const path of pages(DIST)) {
           .filter((x) => x.h > 0 && x.h < 44),
       );
       for (const s of small) problems.push(`${path} [${colorScheme}, ${device}] tap target "${s.label}" is ${Math.round(s.h)}px, needs 44px`);
+      // Two chart labels must not sit on top of each other.
+      const clash = await page.$$eval('.dg-figure svg, .sheet svg', (svgs) =>
+        svgs.filter((svg) => svg.getClientRects().length).flatMap((svg) => {
+          const scale = svg.getBoundingClientRect().width / svg.viewBox.baseVal.width;
+          // A line's letters fill about the middle 70% of its box.
+          const lines = [...svg.querySelectorAll('text')].flatMap((t) => (t.querySelector('tspan') ? [...t.querySelectorAll('tspan')] : [t])).map((el) => {
+            const r = el.getBoundingClientRect(); const pad = r.height * 0.15;
+            return { text: el.textContent.trim(), l: r.left, r: r.right, t: r.top + pad, b: r.bottom - pad, owner: el.closest('text') };
+          }).filter((x) => x.text && x.r > x.l);
+          const hits = [];
+          lines.forEach((a, i) => lines.slice(i + 1).forEach((b) => {
+            const w = Math.min(a.r, b.r) - Math.max(a.l, b.l); const h = Math.min(a.b, b.b) - Math.max(a.t, b.t);
+            if (a.owner !== b.owner && w > 2 * scale && h > 2 * scale) hits.push(`"${a.text.slice(0, 24)}" over "${b.text.slice(0, 24)}"`);
+          }));
+          return hits;
+        }),
+      );
+      for (const c of clash) problems.push(`${path} [${device}] chart labels overlap, ${c}`);
+      // Chart words must fit inside the chart: a label past the edge is cut off for every reader.
+      const cut = await page.$$eval('.dg-figure svg, .sheet svg', (svgs) =>
+        svgs.filter((svg) => svg.getClientRects().length).flatMap((svg) => {
+          const box = svg.getBoundingClientRect();
+          return [...svg.querySelectorAll('text')].filter((t) => {
+            const r = t.getBoundingClientRect();
+            return r.width > 0 && (r.right > box.right + 1 || r.left < box.left - 1 || r.bottom > box.bottom + 1 || r.top < box.top - 1);
+          }).map((t) => `${svg.closest('.dg-figure')?.id ?? 'home page chart'}: "${t.textContent.trim().slice(0, 40)}"`);
+        }),
+      );
+      for (const c of cut) problems.push(`${path} [${device}] chart label cut off, ${c}`);
       await context.close();
     }
   }

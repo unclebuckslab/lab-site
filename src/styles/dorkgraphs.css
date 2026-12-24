@@ -33,3 +33,89 @@
 .dg-preview { margin-top: 3rem; padding-top: 1.5rem; border-top: 3px dashed var(--color-rule-strong); }
 .dg-slides { list-style: none; margin: 1rem 0 1.5rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 0.75rem; }
 .dg-slides img { display: block; width: 100%; height: auto; border: var(--size-rule) solid var(--color-rule-strong); }
+
+
+/* A day of charts as a slideshow */
+.dork-head { padding-bottom: 0.5rem; }
+.dork-head .feed a { margin-right: 1.5rem; }
+.today { font-size: clamp(1.6rem, 3.4vw, 2.4rem); }
+.today a, .days :is(h2, h3) a, .project-section > h2 a { text-decoration: none; }
+.today a:hover, .days a:hover, .project-section > h2 a:hover { text-decoration: underline; }
+.day-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 2rem; padding-block: 1.75rem 0.75rem; }
+.day-head h1 { font-size: clamp(1.9rem, 4.6vw, 3.25rem); font-variation-settings: 'opsz' 144; font-variant-numeric: lining-nums tabular-nums; }
+.day-nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.day-nav a { display: inline-flex; align-items: center; min-height: var(--size-tap); }
+
+.slides { display: block; scroll-margin-top: 0; background: var(--color-ground); }
+.slides-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; padding-block: 0.6rem; background: var(--color-ground); border-bottom: var(--size-rule) solid var(--color-rule-strong); }
+/* Sideways swipes change the slide, not the browser's page. */
+.slides[data-live] .slides-stage { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
+.slides:not([data-live]) .slides-bar { display: none; }
+.slides-bar button { min-height: var(--size-tap); padding: 0 1.25rem; font-family: var(--font-mono); font-size: 0.875rem; cursor: pointer; color: var(--color-text); background: transparent; border: var(--size-rule) solid var(--color-rule-strong); }
+.slides-bar [data-go='1'] { background: var(--color-text); color: var(--color-ground); }
+.slides-bar button[aria-disabled='true'] { background: transparent; color: var(--color-text-secondary); border-style: dashed; cursor: default; }
+.slides-count { margin: 0; min-width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.slides-full { margin-left: auto; }
+@media (max-width: 40rem) { .slides-bar { justify-content: space-between; } .slides-full { display: none; } }
+
+.slide { padding-block: 1.75rem 2.5rem; }
+.slides[data-live] .slide:not(.on) { display: none; }
+.slides:not([data-live]) .slide + .slide { border-top: var(--size-rule) solid var(--color-rule-strong); }
+.slide > header { margin-bottom: 1.5rem; }
+.slide > header :is(h2, h3) { font-size: clamp(1.75rem, 3.8vw, 3rem); line-height: 1.04; font-variation-settings: 'opsz' 144; text-wrap: balance; max-width: 26ch; }
+.slide > header :focus-visible { outline-offset: 6px; }
+.slide-dek { margin: 0.9rem 0 0; max-width: 60ch; font-size: 1.125rem; line-height: 1.5; color: var(--color-text-secondary); }
+.slide-chart .dg-figure { margin: 0; }
+/* The slide's heading already says the chart's title. */
+.slide-chart .dg-fig-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.slide-words h3 { font-family: var(--font-sans); font-weight: 650; font-size: 1.125rem; line-height: 1.3; letter-spacing: 0; margin: 1.75rem 0 0.4rem; }
+.slide-words > div > :first-child { margin-top: 0; }
+.slide-words ul { padding-left: 1.2rem; }
+.slide-words li { margin-bottom: 0.4rem; }
+.dg-more { margin-top: 1.5rem; border-top: var(--size-rule) solid var(--color-rule); }
+.dg-more summary { display: flex; align-items: center; min-height: var(--size-tap); cursor: pointer; font-weight: 600; }
+.dg-more code { overflow-wrap: anywhere; }
+/* A second chart inside the explanation uses the phone drawing, which stays readable in the narrow column. */
+.slide-words .dg-figure .dg-wide { display: none; }
+.slide-words .dg-figure .dg-narrow { display: block; }
+.slide-words .dg-figure { margin: 1.75rem 0; }
+@media (min-width: 60rem) {
+  .slide { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); column-gap: clamp(2rem, 4vw, 3.5rem); grid-template-rows: auto 1fr; align-items: start; }
+  .slide > header, .slide-chart { grid-column: 1; }
+  .slide-words { grid-column: 2; grid-row: 1 / span 2; }
+  .slide-chart { position: sticky; top: 5.5rem; }
+}
+@media (max-width: 59.99rem) { .slide-words { margin-top: 1.75rem; } }
+.slides:fullscreen { overflow-y: auto; padding-inline: clamp(1.5rem, 4vw, 4rem); }
+.slides:fullscreen .slides-list { display: none; }
+@media (prefers-reduced-motion: no-preference) { .slides[data-live] .slide.on { animation: slide-in 160ms ease-out; } }
+@keyframes slide-in { from { opacity: 0; } }
+
+.slides-list { border-top: var(--size-rule) solid var(--color-rule-strong); padding-top: 0.75rem; }
+.slides-list ol { margin: 0; padding-left: 1.75rem; columns: 24rem; column-gap: 3rem; }
+.slides-list li { break-inside: avoid; }
+.slides-list a { display: flex; align-items: center; min-height: var(--size-tap); line-height: 1.3; text-decoration: none; }
+.slides-list a:hover { text-decoration: underline; }
+.slides-list a[aria-current] { font-weight: 650; }
+
+/* The archive */
+.days { list-style: none; margin: 1rem 0 0; padding: 0; }
+.days > li { display: grid; gap: 0.5rem 2.5rem; padding-block: 1.25rem; border-top: var(--size-rule) solid var(--color-rule-strong); }
+.days :is(h2, h3) { font-size: 1.5rem; font-variant-numeric: lining-nums tabular-nums; }
+.days :is(h2, h3) a, .days ol a { display: inline-flex; align-items: center; min-height: var(--size-tap); }
+.days ol { margin: 0; padding: 0; list-style: none; }
+.days ol a { line-height: 1.3; text-decoration-color: var(--color-rule); }
+@media (min-width: 52rem) { .days > li { grid-template-columns: 19rem minmax(0, 1fr); } }
+
+/* A whole chart on its paper, used on the home page. Ink colors are DorkGraphs' own, the same in light and dark. */
+.sheet { background: #F5F2EB; color: #1B1E23; font-family: 'Inter Variable', 'Inter', var(--font-sans); border: var(--size-rule) solid var(--color-rule-strong); padding: 0.9rem 0.5rem 0.8rem; }
+.sheet svg { display: block; width: 100%; height: auto; }
+.sheet svg.dg-narrow { display: none; }
+@media (max-width: 40rem) { .sheet svg.dg-wide { display: none; } .sheet svg.dg-narrow { display: block; } }
+.sheet p.sheet-sub, .sheet p.sheet-source { margin: 0; padding-inline: 0.6rem; max-width: none; line-height: 1.4; }
+.sheet p.sheet-sub { font-size: 0.9375rem; font-weight: 600; }
+.sheet p.sheet-source { font-size: 0.8125rem; color: #4A4E55; }
+.sheet-lead { padding: 1.25rem 0.75rem 1.1rem; }
+.sheet-lead p.sheet-sub { font-size: 1.0625rem; }
+.strip .sheet { height: 100%; display: flex; flex-direction: column; }
+.strip .sheet-source { margin-top: auto !important; }

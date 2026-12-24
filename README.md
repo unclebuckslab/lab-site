@@ -17,8 +17,10 @@ Both commands first pull the project list from lab-hq. If GitHub can't be reache
 | Path | What lives there |
 | --- | --- |
 | `src/pages/` | Home, About, one page per project, legal pages |
+| `src/content/` | Everything published, one Markdown file each: DorkGraphs reports and daily posts, issues, Thoughts, notebook |
+| `src/lib/pieces.ts` | The one list of everything published, read by Home, Latest, project pages and RSS |
 | `src/lib/projects.ts` | Reads the project list and keeps private fields off the site |
-| `src/components/` | The signup block and project cards |
+| `src/components/` | Project tiles, dated rows, notebook entries, drafting notes, signup |
 | `src/styles/global.css` | All styles, light and dark |
 | `scripts/sync-registry.mjs` | Pulls `registry/projects.yaml` from lab-hq |
 

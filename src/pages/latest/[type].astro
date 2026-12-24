@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PieceList from '../../components/PieceList.astro';
+import TypeFilter from '../../components/TypeFilter.astro';
+import { getPieces, PIECE_TYPES, type PieceType } from '../../lib/pieces';
+
+export async function getStaticPaths() {
+  const pieces = await getPieces();
+  // Only types with something in them get a page.
+  return (Object.keys(PIECE_TYPES) as PieceType[])
+    .filter((t) => pieces.some((p) => p.type === t))
+    .map((t) => ({ params: { type: PIECE_TYPES[t].slug }, props: { type: t } }));
+}
+interface Props { type: PieceType }
+const { type } = Astro.props;
+const pieces = await getPieces();
+const name = PIECE_TYPES[type].plural;
+---
+<Base title={`Latest: ${name}`} description={`${name} from Uncle Buck's Laboratory, newest first.`}>
+  <div class="page-head"><h1>{name}</h1></div>
+  <TypeFilter pieces={pieces} current={type} />
+  <PieceList pieces={pieces.filter((p) => p.type === type)} label={name} />
+</Base>

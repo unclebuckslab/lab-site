@@ -1,0 +1,24 @@
+---
+import '@fontsource-variable/inter';
+import '../../../styles/dorkgraphs.css';
+import Base from '../../../layouts/Base.astro';
+import Slides from '../../../components/Slides.astro';
+import { getDays, slashDate } from '../../../lib/days';
+
+export async function getStaticPaths() {
+  const days = await getDays();
+  return days.map((day, i) => ({ params: { date: day.iso }, props: { day, newer: days[i - 1]?.iso, older: days[i + 1]?.iso } }));
+}
+const { day, newer, older } = Astro.props;
+---
+<Base title={day.title} description={day.summary} article={{ date: day.date, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <div class="day-head">
+    <h1><time datetime={day.iso}>{day.title}</time></h1>
+    <nav class="day-nav" aria-label="Days">
+      {older && <a href={`/dorkgraphs/daily/${older}`}><span class="visually-hidden">Earlier day: </span>{slashDate(older)}</a>}
+      <a href="/dorkgraphs#days">All days</a>
+      {newer && <a href={`/dorkgraphs/daily/${newer}`}><span class="visually-hidden">Later day: </span>{slashDate(newer)}</a>}
+    </nav>
+  </div>
+  <Slides day={day} />
+</Base>

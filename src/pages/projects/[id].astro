@@ -1,9 +1,23 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import Signup from '../../components/Signup.astro';
+import '@fontsource-variable/inter';
+import '../../styles/dorkgraphs.css';
+import DenverTool from '../../components/DenverTool.astro';
+import NumberPath from '../../components/NumberPath.astro';
+import PickDemo from '../../components/PickDemo.astro';
+import OutingsScreens from '../../components/OutingsScreens.astro';
+import SampleCard from '../../components/SampleCard.astro';
+import Pending from '../../components/Pending.astro';
+import PieceList from '../../components/PieceList.astro';
+import NotebookEntry from '../../components/NotebookEntry.astro';
+import { getDays } from '../../lib/days';
+import Slides from '../../components/Slides.astro';
+import DayList from '../../components/DayList.astro';
+import { getPieces, getNotebook } from '../../lib/pieces';
+import { isPreview } from '../../lib/env';
 import Kind from '../../components/Kind.astro';
-import { getProjects, statusLabel, type Project } from '../../lib/projects';
+import { getProjects, stageLine, type Project } from '../../lib/projects';
 import { projectPage } from '../../data/project-pages';
 import { existsSync } from 'node:fs';
 
@@ -14,6 +28,10 @@ export function getStaticPaths() {
 interface Props { project: Project }
 const { project } = Astro.props;
 const page = projectPage(project.id);
+const pieces = (await getPieces()).filter((p) => p.projects.includes(project.id) && p.type !== 'notebook' && p.type !== 'daily');
+const days = project.id === 'dorkgraphs' ? await getDays() : [];
+const notes = (await getNotebook()).filter((n) => n.data.project === project.id);
+const howMade = page?.howMade.filter((h) => isPreview || !h.pending) ?? [];
 // Share image drawn by `npm run og`; a project added since then uses the default card.
 const ogImage = existsSync(`public/og/${project.id}.png`) ? `/og/${project.id}.png` : undefined;
 ---
@@ -23,52 +41,79 @@ const ogImage = existsSync(`public/og/${project.id}.png`) ? `/og/${project.id}.p
   <header class="project-head">
     <div class="project-head-text">
       <Kind type={project.type} />
+      {project.question ? <p class="project-question">{project.question}</p> : isPreview && <p><Pending>The question this project is trying to answer</Pending></p>}
       <h1>{project.name}</h1>
       {project.workingName && <p class="mono secondary">Working name</p>}
       <p class="summary">{project.summary}</p>
-      <p class="mono secondary">from Uncle Buck&rsquo;s Laboratory · {statusLabel(project)}</p>
+      <p class="mono secondary">from Uncle Buck&rsquo;s Laboratory · {stageLine(project)}</p>
     </div>
-    {(project.publicUrl || page?.secondaryLink) && (
+    {project.id !== 'denver-sales' && (project.publicUrl || page?.secondaryLink) && (
       <div class="actions">
-        {project.publicUrl && <a class="button primary" href={project.publicUrl}>Open {project.name.split(' ')[0] === 'Denver' ? 'the dashboard' : project.name}</a>}
+        {project.publicUrl && <a class="button primary" href={project.publicUrl}>Open {project.name}</a>}
         {page?.secondaryLink && <a class={project.publicUrl ? 'button' : 'button primary'} href={page.secondaryLink.href}>{page.secondaryLink.label}</a>}
       </div>
     )}
   </header>
+  {project.id === 'denver-sales' && <DenverTool />}
 
   {page && (
-    <dl class="facts">
+    <dl class:list={['facts', project.id === 'denver-sales' && 'facts-after']}>
       {page.facts.map((f) => (
         <div><dt>{f.label}</dt><dd>{f.value}</dd></div>
       ))}
     </dl>
   )}
 
-  {page?.figure && (
+  {days[0] && (
+    <section class="project-section" aria-labelledby="today">
+      <h2 id="today"><a href={days[0].href}>{days[0].title}</a></h2>
+      <Slides day={days[0]} heading="h3" />
+    </section>
+  )}
+  {days.length > 0 && (
+    <section class="project-section" aria-labelledby="days"><h2 id="days">Every day</h2><DayList days={days.slice(0, 7)} /><p><a class="more" href="/dorkgraphs#days">All days</a></p></section>
+  )}
+  {project.id === 'ai-money-report' && <NumberPath />}
+  {project.id === 'annual-outings' && <Fragment><PickDemo /><OutingsScreens /></Fragment>}
+  {project.id === 'congress-cards' && <SampleCard />}
+  {page?.figure && project.id !== 'denver-sales' && (
     <figure class="figure">
       <Image src={page.figure.src} alt={page.figure.alt} widths={[800, 1600, 2176]} sizes="(min-width: 80rem) 75rem, 100vw" />
       <figcaption class="mono secondary">{page.figure.caption}</figcaption>
     </figure>
   )}
 
+  {pieces.length > 0 && (
+    <section class="project-section" aria-labelledby="pieces">
+      <h2 id="pieces">From this project</h2>
+      <PieceList pieces={pieces.slice(0, 6)} label={`From ${project.name}`} heading="h3" />
+      {pieces.length > 6 && <p class="mono"><a class="more" href="/latest">Everything published</a></p>}
+    </section>
+  )}
+
   {page && (
     <section class="how" aria-labelledby="how">
       <h2 id="how">How it&rsquo;s made</h2>
       <dl>
-        {page.howMade.map((h) => (
-          <div><dt>{h.label}</dt><dd>{h.text}</dd></div>
+        {howMade.map((h) => (
+          <div><dt>{h.label}</dt><dd>{h.pending ? <Pending>{h.text}</Pending> : h.text}</dd></div>
         ))}
       </dl>
       {page.methodsUrl && <p class="mono" style="margin-top: 1rem"><a href={page.methodsUrl}>Methods and code on GitHub</a></p>}
     </section>
   )}
 
-  {!page && (
+  {!page && isPreview && (
     <div class="prose">
       <h2>About this project</h2>
-      <p>What it is, why the lab made it, and what it found. <span class="pending">[VOICE PENDING]</span></p>
+      <p><Pending>VOICE PENDING: what it is, why the lab made it, what it found</Pending></p>
     </div>
   )}
 
-  {project.hasOwnList && <Signup list="ai-money-report" />}
+  {notes.length > 0 && (
+    <section class="project-section" aria-labelledby="notebook">
+      <h2 id="notebook">Lab notebook</h2>
+      {notes.map((n) => <NotebookEntry entry={n} heading="h3" />)}
+    </section>
+  )}
 </Base>

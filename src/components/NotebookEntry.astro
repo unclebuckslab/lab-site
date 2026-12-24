@@ -1,0 +1,24 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/thoughts';
+import { isoDate } from '../lib/pieces';
+import { getProjects } from '../lib/projects';
+interface Props { entry: CollectionEntry<'notebook'>; heading?: 'h2' | 'h3'; anchor?: boolean }
+const { entry, heading: H = 'h2', anchor = false } = Astro.props;
+const d = entry.data;
+const project = getProjects().find((p) => p.id === d.project);
+const rows = [
+  ['What the agents did', d.did],
+  ['What a person checked', d.checked],
+  ['What broke', d.broke],
+  ['What changed', d.changed],
+  ['AI spend', d.spend],
+].filter(([, v]) => v);
+---
+<article class="note-entry" id={anchor ? entry.id : undefined}>
+  <p class="mono piece-meta">
+    <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time> · {project ? <a href={`/projects/${project.id}`}>{project.name}</a> : 'The lab'}{d.draft && ' · Draft, previews only'}
+  </p>
+  <H>{d.title}</H>
+  <dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+</article>

@@ -5,6 +5,9 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getReports } from '../../lib/dorkgraphs';
 import { formatDate } from '../../lib/thoughts';
+import { readMinutes } from '../../lib/pieces';
+import { getDays, slashDate } from '../../lib/days';
+import DayList from '../../components/DayList.astro';
 
 export async function getStaticPaths() {
   const reports = await getReports();
@@ -14,10 +17,12 @@ export async function getStaticPaths() {
 const { report } = Astro.props;
 const { Content } = await render(report);
 const d = report.data;
+const iso = d.date.toISOString().slice(0, 10);
+const days = (await getDays()).slice(0, 3);
 ---
-<Base title={d.title} description={d.dek} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <article class="post dg-report">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / Report {String(d.number).padStart(3, '0')}</nav>
+    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / <a href={`/dorkgraphs/daily/${iso}`}>{slashDate(iso)}</a></nav>
     <header class="post-head">
       {d.format && <p class="mono dg-kicker">{d.format}</p>}
       <h1>{d.title}</h1>
@@ -25,9 +30,10 @@ const d = report.data;
       <p class="mono secondary">
         <time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date)}</time>
         {d.updated && <> · Updated <time datetime={d.updated.toISOString().slice(0, 10)}>{formatDate(d.updated)}</time></>}
-        {' '}· DorkGraphs, from Uncle Buck&rsquo;s Laboratory{d.draft && ' · Draft'}
+        {' '}· DorkGraphs, from Uncle Buck&rsquo;s Laboratory · {readMinutes(report.body)} min read · {d.evidence}{d.draft && ' · Draft'}
       </p>
     </header>
     <div class="post-body"><Content /></div>
   </article>
+  <section class="project-section" aria-labelledby="more"><h2 id="more">More from DorkGraphs</h2><DayList days={days} /></section>
 </Base>
