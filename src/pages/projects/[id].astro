@@ -4,6 +4,9 @@ import Base from '../../layouts/Base.astro';
 import '@fontsource-variable/inter';
 import '../../styles/dorkgraphs.css';
 import DenverTool from '../../components/DenverTool.astro';
+import NumberPath from '../../components/NumberPath.astro';
+import PickDemo from '../../components/PickDemo.astro';
+import OutingsScreens from '../../components/OutingsScreens.astro';
 import SampleCard from '../../components/SampleCard.astro';
 import Pending from '../../components/Pending.astro';
 import PieceList from '../../components/PieceList.astro';
@@ -70,6 +73,8 @@ const ogImage = existsSync(`public/og/${project.id}.png`) ? `/og/${project.id}.p
   {days.length > 0 && (
     <section class="project-section" aria-labelledby="days"><h2 id="days">Every day</h2><DayList days={days.slice(0, 7)} /><p><a class="more" href="/dorkgraphs#days">All days</a></p></section>
   )}
+  {project.id === 'ai-money-report' && <NumberPath />}
+  {project.id === 'annual-outings' && <Fragment><PickDemo /><OutingsScreens /></Fragment>}
   {project.id === 'congress-cards' && <SampleCard />}
   {page?.figure && project.id !== 'denver-sales' && (
     <figure class="figure">

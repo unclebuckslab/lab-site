@@ -1,0 +1,62 @@
+---
+// Annual Outings' real pick rule, playable: fewest Can'ts wins, then most I'm ins, then the planner chooses.
+// No answer counts as Maybe. The crew and trips are made up. Rule and result wording come from the app
+// (annual-outings app/src/domain/winner.ts and result-summary.ts); change them there first.
+const trips = [
+  { id: 'cabin', name: 'Cabin in the woods', in: 4, cant: 1 },
+  { id: 'beach', name: 'Beach house', in: 3, cant: 0 },
+  { id: 'city', name: 'City weekend', in: 2, cant: 0 },
+];
+const answers = [['in', "I'm in"], ['maybe', 'Maybe'], ['cant', "Can't"]];
+---
+<section class="project-section" aria-labelledby="try-pick">
+  <h2 id="try-pick">Try the pick</h2>
+  <p class="lede">Five friends in a made-up crew have answered. You&rsquo;re the sixth, and your answers can change where everyone goes.</p>
+  <pick-demo class="pick" data-trips={JSON.stringify(trips)}>
+    <form>
+      {trips.map((t) => (
+        <fieldset>
+          <legend>{t.name}</legend>
+          <div class="pick-options">
+            {answers.map(([value, label]) => <label><input type="radio" name={t.id} value={value} checked={value === 'maybe'} /><span>{label}</span></label>)}
+          </div>
+        </fieldset>
+      ))}
+    </form>
+    <div class="pick-result" role="status">
+      <p class="pick-headline" data-headline>Beach house it is.</p>
+      <p data-line>It works for all 6 of you, and 3 of you loved it.</p>
+    </div>
+    <details class="dg-more pick-how"><summary>How we pick</summary>
+      <p>We go with the trip the fewest people can&rsquo;t make. If two are level, the one the most people are in for. If it&rsquo;s still level, the planner chooses between them. No answer counts as Maybe.</p>
+    </details>
+  </pick-demo>
+</section>
+
+<script>
+  type Trip = { id: string; name: string; in: number; cant: number };
+  class PickDemo extends HTMLElement {
+    connectedCallback() {
+      const trips: Trip[] = JSON.parse(this.dataset.trips!);
+      const form = this.querySelector('form')!;
+      form.addEventListener('submit', (e) => e.preventDefault());
+      const update = () => {
+        const mine = new FormData(form);
+        const totals = trips.map((t) => ({ ...t, in: t.in + Number(mine.get(t.id) === 'in'), cant: t.cant + Number(mine.get(t.id) === 'cant') }));
+        const fewest = Math.min(...totals.map((t) => t.cant));
+        const possible = totals.filter((t) => t.cant === fewest);
+        const most = Math.max(...possible.map((t) => t.in));
+        const top = possible.filter((t) => t.in === most);
+        const [win] = top;
+        const works = 6 - win.cant;
+        this.querySelector('[data-headline]')!.textContent = top.length > 1 ? "It's a tie." : `${win.name} it is.`;
+        this.querySelector('[data-line]')!.textContent = top.length > 1
+          ? `${top.map((t) => t.name).join(' and ')} are level, so the planner chooses between them.`
+          : `It works for ${works === 6 ? 'all 6' : works} of you, and ${win.in} of you loved it.`;
+      };
+      form.addEventListener('change', update);
+      update();
+    }
+  }
+  customElements.define('pick-demo', PickDemo);
+</script>
