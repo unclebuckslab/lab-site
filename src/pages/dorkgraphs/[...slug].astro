@@ -18,7 +18,7 @@ const { Content } = await render(report);
 const d = report.data;
 const issue = (await getDorkIssues()).find((i) => i.slides.some((s) => s.href === `/dorkgraphs/${report.id}`));
 ---
-<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} skin="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} skin="dorkgraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <div class="wrap" style="padding-block:0 3rem"><article class="post dg-report">
     <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> {issue && <>/ <a href={issue.href}>{issue.title}</a></>}</nav>
     <header class="post-head">

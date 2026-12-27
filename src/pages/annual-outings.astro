@@ -7,6 +7,8 @@ import Base from '../layouts/Base.astro';
 import PickDemo from '../components/PickDemo.astro';
 import OutingsScreens from '../components/OutingsScreens.astro';
 import HowMade from '../components/HowMade.astro';
+import { STORIES } from '../data/lab';
+import Story from '../components/Story.astro';
 import home from '../assets/projects/outings-home.png';
 import money from '../assets/projects/outings-money.png';
 import pick from '../assets/projects/outings-pick.png';
@@ -23,16 +25,17 @@ const shots = {
   pick: { src: pick, alt: "The app's Pick the trip screen: a Catskills cabin, your own estimate of $860, and I'm in, Maybe or Can't." },
 };
 ---
-<Base title={project.name} description={project.summary} image="/og/annual-outings.png" imageAlt={project.name} skin="outings">
+<Base title={project.name} description={project.summary} image="/og/annual-outings.png" imageAlt={project.name} skin="outings" project="annual-outings">
   <div class="wrap skin">
     <header class="hero outings-hero">
       <div>
         <h1>Annual Outings</h1>
-        <p>{project.summary}</p>
+        <p>{STORIES['annual-outings'].what}</p>
         <p>It&rsquo;s being built now, with one group of friends. This page follows it.</p>
       </div>
       <Image class="phone" src={home} width={304} densities={[1, 2]} alt="The app's home screen for a made-up crew, The Sample Six: year 3, fall 2027, and one thing to do, rate 3 trips." />
     </header>
+    <Story id="annual-outings" what={false} />
     <PickDemo />
     {posts.length > 0 && (
       <section class="project-section" aria-labelledby="build"><h2 id="build">The build so far</h2>

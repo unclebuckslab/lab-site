@@ -6,6 +6,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 import '../styles/skins.css';
 import Signup from '../components/Signup.astro';
+import FromTheLab from '../components/FromTheLab.astro';
 import { getProjects, projectHref } from '../lib/projects';
 
 interface Props {
@@ -20,6 +21,8 @@ interface Props {
   /** The page draws its own full-width bands, each with a .wrap inside. */
   bleed?: boolean;
   /** A project page in its own look (src/styles/skins.css). It draws its own width. */
+  /** Registry id: ends the page by saying which lab it came from. */
+  project?: string;
   skin?: 'bridges' | 'denver' | 'dorkgraphs' | 'money' | 'outings';
   /** For a published piece: tells search engines what it is. */
   article?: { date: Date; updated?: Date; type?: 'Article' | 'Report' };
@@ -34,6 +37,7 @@ const {
   feeds = [],
   bleed = false,
   skin,
+  project,
   article,
 } = Astro.props;
 
@@ -87,7 +91,6 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
     <header class:list={['site-header', path === '/' ? 'site-header-home' : 'site-header-slim']}>
       <div class="wrap">
         <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span>{' '}<span>Laboratory</span></a>
-        {path === '/' && <p class="tagline">An independent research lab exploring AI's capabilities.</p>}
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li>
@@ -110,6 +113,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
     <main id="main" class={bleed || skin ? undefined : 'wrap'} data-skin={skin}>
       <slot />
     </main>
+    {project && <FromTheLab id={project} />}
     {showDispatchSignup && <Signup />}
 
     <footer class="site-footer">

@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 }
 const { issue, newer, older } = Astro.props;
 ---
-<Base title={`DorkGraphs ${issue.title}`} description={issue.summary} article={{ date: issue.date, type: 'Report' }} skin="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+<Base title={`DorkGraphs ${issue.title}`} description={issue.summary} article={{ date: issue.date, type: 'Report' }} skin="dorkgraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <div class="wrap" style="padding-block:1.5rem 4rem">
     <div class="issue-top">
       <h1><span class="visually-hidden">DorkGraphs </span>{issue.title}</h1>

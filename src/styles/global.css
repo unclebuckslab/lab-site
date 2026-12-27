@@ -304,3 +304,11 @@ main:has(> .band) + .signup { margin-top: 0; }
 .screens p { margin: 0.9rem 0 0; }
 @media (max-width: 51.99rem) { .screens { grid-auto-flow: column; grid-auto-columns: min(78%, 20rem); overflow-x: auto; scroll-snap-type: x proximity; } .screens li { scroll-snap-align: start; } }
 @media (min-width: 52rem) { .screens { grid-template-columns: repeat(3, minmax(0, 20rem)); } }
+
+/* About */
+.about h3 { font-size: 1.35rem; margin: 1.75rem 0 0.75rem; }
+.about .about-steps { margin: 1.25rem 0 2rem; }
+.about-projects { list-style: none; margin: 0; padding: 0; }
+.about-projects li { padding-block: 0.9rem; border-top: 1px solid var(--color-rule); }
+.about-projects a { font-weight: 650; }
+.about-projects p { margin: 0.25rem 0 0; }

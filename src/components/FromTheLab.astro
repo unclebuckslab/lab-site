@@ -1,0 +1,13 @@
+---
+// The end of every project page: which lab this came from, and what else is in it.
+import { LAB } from '../data/lab';
+import { getProjects, projectHref } from '../lib/projects';
+interface Props { id: string }
+const others = getProjects().filter((p) => p.id !== Astro.props.id);
+---
+<aside class="from-lab" aria-labelledby="from-lab">
+  <div class="wrap">
+    <div><h2 id="from-lab">From Uncle Buck&rsquo;s Laboratory</h2><p>{LAB.short} <a href="/about">About the lab</a></p></div>
+    <nav aria-label="Other projects"><ul>{others.map((p) => <li><a href={projectHref(p.id)}>{p.name}</a></li>)}</ul></nav>
+  </div>
+</aside>

@@ -6,14 +6,15 @@ import Base from '../layouts/Base.astro';
 import Arches from '../components/Arches.astro';
 import MeetingNumber from '../components/MeetingNumber.astro';
 import HowMade from '../components/HowMade.astro';
+import Story from '../components/Story.astro';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'bridge-society')!;
 ---
-<Base title={project.name} description={project.summary} skin="bridges">
+<Base title={project.name} description={project.summary} skin="bridges" project="bridge-society">
   <header class="wrap skin hero bridges-hero">
     <h1>Bridge<br />Appreciation<br />Society</h1>
-    <p>Meets daily. Three bridges, one globe.</p>
-    <a class="button primary" href={project.publicUrl!}>Attend today&rsquo;s meeting</a>
+    <p>A free daily game. You see a photo of a bridge and guess where on Earth it is. Three a day.</p>
+    <a class="button primary" href={project.publicUrl!}>Play today&rsquo;s game</a>
     <MeetingNumber />
   </header>
   <Arches count={5} at={3} full />
@@ -23,6 +24,7 @@ const project = getProjects().find((p) => p.id === 'bridge-society')!;
       <li>Drop a pin on the globe. The closer you are, the more you score, up to 1,000.</li>
       <li>Score 1,500 across three bridges to get past Timmy, the troll underneath.</li>
     </ol>
+    <Story id="bridge-society" what={false} />
     <HowMade id="bridge-society" />
   </div></div>
 </Base>

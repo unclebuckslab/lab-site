@@ -1,21 +1,31 @@
 ---
 import Base from '../layouts/Base.astro';
-import Pending from '../components/Pending.astro';
+import { LAB, STEPS, CHAPTERS, STORIES } from '../data/lab';
+import { getProjects, projectHref } from '../lib/projects';
+const projects = new Map(getProjects().map((p) => [p.id, p]));
 ---
-<Base title="About" description="What Uncle Buck's Laboratory is, who runs it, and how the work gets made.">
-  <div class="prose">
+<Base title="About" description="What Uncle Buck's Laboratory is, why it exists, who runs it and how the work gets made.">
+  <div class="prose about">
     <h1>About the lab</h1>
-    <p class="lede">An independent research lab exploring AI's capabilities. <Pending>VOICE PENDING: what the lab is and why it exists</Pending></p>
+    <p class="lede">{LAB.short}</p>
+
+    <h2>Why it exists</h2>
+    <p>AI agents can now do work that used to take a team: research, writing code, reading thousands of pages. An agent is software that takes on a job and carries it out by itself. What isn&rsquo;t clear is how much of that work holds up, and what one person can make with it.</p>
+    <p>The lab finds out by building things that are useful or interesting to other people, and showing how each one was made. That includes the costs and the failures. AI should make life better for everyone, and that won&rsquo;t happen if people only hear from the companies selling it.</p>
 
     <h2>How the work gets made</h2>
-    <p>A person decides what to make. AI agents help research, build and draft. A person checks the work before anything ships. Every number links to its source. <Pending /></p>
+    <ol class="steps about-steps">{STEPS.map((s) => <li class={s.who === 'AI agents' ? 'agents' : undefined}><p class="step-who"><strong>{s.who}</strong> {s.does}</p><p>{s.text}</p></li>)}</ol>
+    <p>Every project follows <a href="/standards">the same seven standards</a>. <a href="/notebook">The lab notebook</a> says what the agents did, what was checked and what broke. The lab&rsquo;s operating manual is public too: <a href="https://github.com/unclebuckslab/lab-hq">read it on GitHub</a>.</p>
 
-    <p><a href="/notebook">The lab notebook</a> shows what the agents did, what was checked and what broke. <a href="/standards">The standards</a> say what every project is held to.</p>
+    <h2>What the lab makes</h2>
+    {CHAPTERS.map((c) => (
+      <Fragment>
+        <h3>{c.title}</h3>
+        <ul class="about-projects">{c.projects.filter((id) => projects.has(id)).map((id) => <li><a href={projectHref(id)}>{projects.get(id)!.name}</a><p>{STORIES[id].what}</p></li>)}</ul>
+      </Fragment>
+    ))}
 
     <h2>Who runs it</h2>
-    <p>The lab is run by Uncle Buck, the owner and the name on the door. <Pending /></p>
-
-    <h2>How it's run</h2>
-    <p>The lab's operating manual is public: <a href="https://github.com/unclebuckslab/lab-hq">lab-hq on GitHub</a>.</p>
+    <p>Uncle Buck is a real person, and the name on the door. He chooses the projects, directs the agents and answers for what gets published. The agents are his lab rats.</p>
   </div>
 </Base>

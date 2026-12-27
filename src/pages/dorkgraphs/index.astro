@@ -4,12 +4,14 @@ import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import HowMade from '../../components/HowMade.astro';
+import Story from '../../components/Story.astro';
 import { getDorkIssues } from '../../lib/dork-issues';
 const issues = await getDorkIssues();
 ---
-<Base title="DorkGraphs" description="The numbers behind living in America now. A new issue every week." image="/og/dorkgraphs.png" imageAlt="DorkGraphs" skin="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+<Base title="DorkGraphs" description="The numbers behind living in America now. A new issue every week." image="/og/dorkgraphs.png" imageAlt="DorkGraphs" skin="dorkgraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
   <div class="wrap skin">
     <header class="dork-top"><h1>DorkGraphs</h1><p>The numbers behind living in America now. A new issue every week.</p></header>
+    <Story id="dorkgraphs" />
     {issues.length ? <ul class="shelf">{issues.map((i) => <li><Cover issue={i} /></li>)}</ul> : <p>The first issue is on its way.</p>}
     <HowMade id="dorkgraphs" />
     <p style="margin-top:2rem"><a class="more" href="/dorkgraphs/rss.xml">RSS feed</a></p>

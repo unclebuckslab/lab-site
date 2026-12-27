@@ -4,6 +4,7 @@ Going live is one PR that does the "Switch on" steps below, after the "Before" s
 
 ## Before
 
+- [ ] The founder has read and edited the lab's story (`src/data/lab.ts` and `src/pages/about.astro`). It was drafted from his mission and identity notes.
 - [ ] Voice copy: no `<Pending>` left in `src/`. The switch-on PR fails its checks while any remain.
 - [ ] A question for each project in lab-hq `registry/projects.yaml` (`question`). The home page section appears once one exists.
 - [ ] AI Money Report issue 001 in `src/content/issues/`.

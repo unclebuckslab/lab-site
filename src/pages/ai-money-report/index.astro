@@ -3,18 +3,20 @@ import '../../styles/fonts-projects';
 import Base from '../../layouts/Base.astro';
 import NumberPath from '../../components/NumberPath.astro';
 import HowMade from '../../components/HowMade.astro';
+import Story from '../../components/Story.astro';
 import { getIssues, isoDate } from '../../lib/pieces';
 import { formatDate } from '../../lib/thoughts';
 import { getProjects } from '../../lib/projects';
 const [latest, ...past] = await getIssues();
 const project = getProjects().find((p) => p.id === 'ai-money-report')!;
 ---
-<Base title="AI Money Report" description={project.summary} image="/og/ai-money-report.png" imageAlt="AI Money Report" skin="money">
+<Base title="AI Money Report" description={project.summary} image="/og/ai-money-report.png" imageAlt="AI Money Report" skin="money" project="ai-money-report">
   <div class="wrap skin">
     <header class="mast">
       <p class="mast-line"><span>A long report every two weeks</span><span>Free</span></p>
       <h1>AI Money Report</h1>
     </header>
+    <Story id="ai-money-report" />
     <section class="next-issue" aria-labelledby="latest">
       {latest ? (
         <Fragment>

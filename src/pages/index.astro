@@ -1,8 +1,25 @@
 ---
 import Base from '../layouts/Base.astro';
 import Wall from '../components/Wall.astro';
+import { LAB, STEPS, CHAPTERS } from '../data/lab';
 ---
-<Base bleed>
-  <h1 class="visually-hidden">Uncle Buck's Laboratory</h1>
-  <Wall />
+<Base bleed description={LAB.short}>
+  <section class="intro" aria-labelledby="intro">
+    <div class="intro-words">
+      <h1 id="intro">{LAB.question}</h1>
+      <p>{LAB.what}</p>
+      <p class="intro-go"><a class="button" href="#projects">See the projects</a><a class="button" href="/about">About the lab</a></p>
+    </div>
+    <ol class="steps" aria-label="How every project gets made">
+      {STEPS.map((s) => <li class={s.who === 'AI agents' ? 'agents' : undefined}><p class="step-who"><strong>{s.who}</strong> {s.does}</p><p>{s.text}</p></li>)}
+    </ol>
+  </section>
+  <div id="projects">
+    {CHAPTERS.map((c) => (
+      <section aria-labelledby={c.id}>
+        <header class="chapter"><h2 id={c.id}>{c.title}</h2><p>{c.text}</p></header>
+        <Wall projects={c.projects} />
+      </section>
+    ))}
+  </div>
 </Base>

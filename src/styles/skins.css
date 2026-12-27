@@ -3,8 +3,8 @@
    Bridge Appreciation Society styles.css, DorkGraphs templates/tokens.json, the AI Money Report's page
    template, Annual Outings tokens.css and the Denver dashboard. Change them there first. */
 [data-skin] { background: var(--color-ground); color: var(--color-text); font-family: var(--font-sans); }
-main:is([data-skin], :has(> .wall)) { padding-bottom: 0; }
-main:is([data-skin], :has(> .wall)) + .signup { margin-top: 0; }
+main:is([data-skin], :has(.wall)) { padding-bottom: 0; }
+main:is([data-skin], :has(.wall)) + .signup { margin-top: 0; }
 [data-skin='bridges'] {
   color-scheme: light;
   --font-display: 'Besley Variable', Rockwell, Georgia, serif; --font-sans: 'Schibsted Grotesk Variable', system-ui, sans-serif; --font-mono: var(--font-sans);
@@ -49,8 +49,8 @@ main:is([data-skin], :has(> .wall)) + .signup { margin-top: 0; }
 /* The home page: a wall of projects, each in its own colors, each with one thing to look at and one to do. */
 .wall { display: grid; }
 .panel { display: grid; align-content: space-between; gap: 2rem; padding: clamp(1.5rem, 3.2vw, 3rem) clamp(1.25rem, 3.2vw, 3rem); position: relative; overflow: hidden; min-width: 0; border-bottom: var(--size-rule) solid var(--color-rule-strong); font-family: var(--font-sans); }
-.panel h2 { font-size: clamp(2.1rem, 4.3vw, 3.75rem); line-height: 0.98; text-wrap: balance; }
-.panel h2 a { text-decoration: none; }
+.panel :is(h2, h3) { font-size: clamp(2.1rem, 4.3vw, 3.75rem); line-height: 0.98; text-wrap: balance; }
+.panel :is(h2, h3) a { text-decoration: none; }
 .panel-words p { margin: 0; max-width: 38ch; font-size: 1.125rem; line-height: 1.45; }
 .panel-words { display: grid; gap: 1rem; align-content: start; position: relative; z-index: 1; }
 .panel .button { margin: 0.25rem 0 0; justify-self: start; }
@@ -61,7 +61,7 @@ main:is([data-skin], :has(> .wall)) + .signup { margin-top: 0; }
   .panel { grid-column: span 6; min-height: 40rem; }
   .panel-7 { grid-column: span 7; } .panel-5 { grid-column: span 5; }
   .panel-side { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(2rem, 3.5vw, 4rem); align-content: center; align-items: center; }
-  .panel-side h2 { font-size: clamp(2.1rem, 3.6vw, 3.4rem); }
+  .panel-side :is(h2, h3) { font-size: clamp(2.1rem, 3.6vw, 3.4rem); }
 }
 
 .panel-bridges { padding-bottom: 0; }
@@ -187,3 +187,50 @@ a.cover:hover .cover-title { text-decoration: underline; text-decoration-thickne
 /* The home header lines up with the wall's panels. */
 .site-header-home .wrap { max-width: none; padding-inline: clamp(1.25rem, 3.2vw, 3rem); }
 .pick-how summary { display: flex; align-items: center; min-height: var(--size-tap); cursor: pointer; font-weight: 600; }
+
+/* The home page's opening: the lab's question, and who does what. */
+.intro { background: var(--color-lead); color: var(--color-on-lead); display: grid; gap: 2.5rem clamp(2rem, 5vw, 5rem); padding: clamp(2rem, 4.5vw, 4.25rem) clamp(1.25rem, 3.2vw, 3rem); }
+.intro h1 { font-size: clamp(2.5rem, 5.6vw, 5rem); line-height: 1; font-variation-settings: 'opsz' 144; text-wrap: balance; }
+.intro-words p { margin: 1.5rem 0 0; font-size: clamp(1.125rem, 1.5vw, 1.3125rem); line-height: 1.5; max-width: 40ch; }
+.intro-words .intro-go { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.intro .button { margin: 0; color: inherit; border-color: currentColor; }
+.intro .button:first-child { background: var(--color-on-lead); color: var(--color-lead); }
+.intro :focus-visible { outline-color: currentColor; }
+.steps { list-style: none; margin: 0; padding: 0; align-self: center; }
+.steps li { position: relative; padding: 0 0 1.6rem 2.5rem; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li::before { content: ''; position: absolute; left: 0; top: 0.3rem; width: 1.1rem; height: 1.1rem; border: 2px solid currentColor; border-radius: 50%; background: currentColor; }
+.steps li.agents::before { background: repeating-linear-gradient(0deg, currentColor 0 2px, transparent 2px 5px); border-radius: 0; }
+.steps li:last-child::before { background: transparent; }
+.steps li:not(:last-child)::after { content: ''; position: absolute; left: calc(0.55rem - 1px); top: 1.55rem; bottom: -0.2rem; border-left: 2px solid currentColor; }
+.steps p { margin: 0; line-height: 1.45; }
+.steps .step-who { font-size: 1.375rem; line-height: 1.3; }
+@media (min-width: 60rem) { .intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+.chapter { display: grid; gap: 0.75rem clamp(2rem, 5vw, 5rem); padding: clamp(2rem, 4vw, 3.25rem) clamp(1.25rem, 3.2vw, 3rem); border-block: var(--size-rule) solid var(--color-rule-strong); }
+.chapter h2 { font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.02; text-wrap: balance; }
+.chapter p { margin: 0; font-size: 1.1875rem; line-height: 1.5; max-width: 56ch; }
+@media (min-width: 60rem) { .chapter { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; } }
+.panel-words p.panel-test { font-size: 1rem; padding-top: 0.85rem; border-top: 1px solid var(--color-text-secondary); }
+.panel-test strong { display: block; }
+
+/* About a project: what it is, what the lab wants to know, who does what. */
+.story { display: grid; gap: 1.75rem clamp(2rem, 5vw, 4.5rem); margin-top: clamp(2rem, 4vw, 3rem); padding-block: clamp(1.5rem, 3vw, 2.25rem); border-block: var(--size-rule) solid var(--color-rule-strong); }
+.story h2 { font-family: var(--font-sans); font-size: 1rem; font-weight: 650; letter-spacing: 0; line-height: 1.4; margin: 0 0 0.35rem; }
+.story-main p { margin: 0; font-size: 1.1875rem; line-height: 1.5; max-width: 54ch; }
+.story-main p + h2 { margin-top: 1.5rem; }
+.story-main p.story-test { font-family: var(--font-display); font-weight: var(--display-weight, 600); letter-spacing: var(--display-track, -0.015em); font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.15; max-width: 28ch; }
+.story dl { margin: 0; display: grid; gap: 1.25rem; align-content: start; }
+.story dt { font-weight: 650; }
+.story dd { margin: 0.25rem 0 0; color: var(--color-text-secondary); max-width: 44ch; }
+@media (min-width: 60rem) { .story { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
+
+.from-lab { background: var(--color-lead); color: var(--color-on-lead); padding-block: clamp(2rem, 4vw, 3rem); }
+.from-lab .wrap { display: grid; gap: 1.5rem clamp(2rem, 5vw, 4.5rem); }
+.from-lab h2 { font-size: clamp(1.6rem, 3vw, 2.25rem); }
+.from-lab p { margin: 0.6rem 0 0; max-width: 48ch; }
+.from-lab ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1.5rem; }
+.from-lab li a { display: flex; align-items: center; min-height: var(--size-tap); }
+.from-lab :focus-visible { outline-color: currentColor; }
+.from-lab + .signup { margin-top: 0; }
+@media (min-width: 60rem) { .from-lab .wrap { grid-template-columns: 1fr 1fr; align-items: center; } }
+.dork-top + .story, .mast + .story { border-top: 0; margin-top: 0; }

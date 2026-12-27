@@ -4,13 +4,16 @@ import '@fontsource-variable/inter';
 import Base from '../layouts/Base.astro';
 import DenverTool from '../components/DenverTool.astro';
 import HowMade from '../components/HowMade.astro';
+import Story from '../components/Story.astro';
+import { STORIES } from '../data/lab';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'denver-sales')!;
 ---
-<Base title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name} skin="denver">
+<Base title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name} skin="denver" project="denver-sales">
   <div class="wide denver-page">
-    <header class="denver-top"><h1>{project.name}</h1><p>Every sale since 2015 in 17 neighborhoods. <a href="#how">How it&rsquo;s made</a></p></header>
+    <header class="denver-top"><h1>{project.name}</h1><p>{STORIES['denver-sales'].what}</p></header>
     <DenverTool />
+    <Story id="denver-sales" what={false} />
     <HowMade id="denver-sales" />
   </div>
 </Base>

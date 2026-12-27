@@ -1,0 +1,17 @@
+---
+// What a project is and why the lab is doing it, for someone who has never heard of either.
+import { STORIES } from '../data/lab';
+interface Props { id: string; what?: boolean }
+const { id, what = true } = Astro.props;
+const s = STORIES[id];
+---
+<section class="story" aria-label="About this project">
+  <div class="story-main">
+    {what && <Fragment><h2>What it is</h2><p>{s.what}</p></Fragment>}
+    <h2>What the lab wants to know</h2><p class="story-test">{s.test}</p>
+  </div>
+  <dl>
+    <div><dt>The AI agents&rsquo; part</dt><dd>{s.agents}</dd></div>
+    <div><dt>Uncle Buck&rsquo;s part</dt><dd>{s.person}</dd></div>
+  </dl>
+</section>

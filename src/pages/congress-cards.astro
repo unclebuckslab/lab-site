@@ -2,12 +2,15 @@
 import Base from '../layouts/Base.astro';
 import SampleCard from '../components/SampleCard.astro';
 import HowMade from '../components/HowMade.astro';
+import { STORIES } from '../data/lab';
+import Story from '../components/Story.astro';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'congress-cards')!;
 ---
-<Base title={project.name} description={project.summary} image="/og/congress-cards.png" imageAlt={project.name}>
+<Base title={project.name} description={project.summary} image="/og/congress-cards.png" imageAlt={project.name} project="congress-cards">
   <div class="skin">
-    <header class="hero"><h1>{project.name}</h1><p>{project.summary}</p><p>The cards aren&rsquo;t published yet. This is the layout, with no real member on it.</p></header>
+    <header class="hero"><h1>{project.name}</h1><p>{STORIES['congress-cards'].what}</p><p>The cards aren&rsquo;t published yet. This is the layout, with no real member on it.</p></header>
+    <Story id="congress-cards" what={false} />
     <SampleCard />
     <HowMade id="congress-cards" />
   </div>
