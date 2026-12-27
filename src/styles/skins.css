@@ -111,7 +111,8 @@ a.cover:hover .cover-title { text-decoration: underline; text-decoration-thickne
 /* Bridges: the start screen's bridge, then what's underneath it. */
 .bridges-hero .button { font-size: 1.125rem; min-height: 3.75rem; padding-inline: 2.25rem; margin: 1.75rem 0 0; border-radius: 6px; }
 .bridges-hero { padding-bottom: 1.5rem; }
-.bridges-hero h1 { font-size: clamp(3rem, 9.5vw, 8rem); }
+.bridges-hero h1 { font-size: clamp(2.4rem, 12.8vw, 3rem); }
+@media (min-width: 30rem) { .bridges-hero h1 { font-size: clamp(3rem, 9.5vw, 8rem); } }
 .arches-full { width: 100%; margin: 0; }
 [data-skin='bridges'] { overflow-x: clip; }
 @media (max-width: 40rem) { .arches-full { width: 250%; margin-left: -125%; } }
@@ -177,6 +178,7 @@ a.cover:hover .cover-title { text-decoration: underline; text-decoration-thickne
 /* Denver: the tool is the page. */
 .denver-page { padding-block: 1.25rem 3rem; }
 .denver-page .tool { margin-top: 0.5rem; }
+@media (max-width: 47rem) { .denver-page .tool { margin-inline: -1rem; } .denver-page .tool-bar { padding-inline: 1rem; } }
 .denver-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.75rem; }
 .denver-top h1 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); }
 .denver-top p { margin: 0; color: var(--color-text-secondary); }
