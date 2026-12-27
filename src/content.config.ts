@@ -35,8 +35,8 @@ const dorkgraphs = defineCollection({
   }),
 });
 
-// DorkGraphs daily posts: every chart one daily run made, on one page. Written by dorkgraphs
-// pipeline/publish/publish_daily.py as YYYY-MM-DD.md. Merging the post's pull request publishes it.
+// DorkGraphs weekly groups. Written by dorkgraphs pipeline/publish/publish_daily.py as YYYY-MM-DD.md, dated
+// the Sunday it is proposed. Merging the group's pull request publishes it as the week's issue.
 const dorkgraphsDaily = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/dorkgraphs-daily' }),
   schema: z.object({
@@ -76,4 +76,10 @@ const notebook = defineCollection({
   }),
 });
 
-export const collections = { thoughts, dorkgraphs, 'dorkgraphs-daily': dorkgraphsDaily, issues, notebook };
+// Build stories: dated posts on something while it's being made. The project page shows them newest first.
+const build = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/build' }),
+  schema: z.object({ ...shared, project: z.string(), screen: z.enum(['home', 'money', 'pick']).optional(), draft: z.boolean().default(true) }),
+});
+
+export const collections = { build, thoughts, dorkgraphs, 'dorkgraphs-daily': dorkgraphsDaily, issues, notebook };

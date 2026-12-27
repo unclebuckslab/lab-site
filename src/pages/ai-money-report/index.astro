@@ -1,18 +1,36 @@
 ---
-import NumberPath from '../../components/NumberPath.astro';
+import '../../styles/fonts-projects';
 import Base from '../../layouts/Base.astro';
-import PieceList from '../../components/PieceList.astro';
-import { getPieces } from '../../lib/pieces';
+import NumberPath from '../../components/NumberPath.astro';
+import HowMade from '../../components/HowMade.astro';
+import { getIssues, isoDate } from '../../lib/pieces';
+import { formatDate } from '../../lib/thoughts';
 import { getProjects } from '../../lib/projects';
-const issues = (await getPieces()).filter((p) => p.type === 'issue');
-const project = getProjects().find((p) => p.id === 'ai-money-report');
+const [latest, ...past] = await getIssues();
+const project = getProjects().find((p) => p.id === 'ai-money-report')!;
 ---
-<Base title="AI Money Report" description={project?.summary}>
-  <div class="page-head">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/projects/ai-money-report">About the AI Money Report</a></nav>
-    <h1>AI Money Report</h1>
-    <p class="lede">{project?.summary}</p>
+<Base title="AI Money Report" description={project.summary} image="/og/ai-money-report.png" imageAlt="AI Money Report" skin="money">
+  <div class="wrap skin">
+    <header class="mast">
+      <p class="mast-line"><span>A long report every two weeks</span><span>Free</span></p>
+      <h1>AI Money Report</h1>
+    </header>
+    <section class="next-issue" aria-labelledby="latest">
+      {latest ? (
+        <Fragment>
+          <h2 id="latest"><a href={`/ai-money-report/${latest.id}`}>{latest.data.title}</a></h2>
+          <div><p>{latest.data.summary}</p><p style="margin-top:1rem"><a class="button primary" style="margin:0" href={`/ai-money-report/${latest.id}`}>Read {latest.data.draft ? 'the sample' : `issue ${latest.data.number}`}</a></p></div>
+        </Fragment>
+      ) : (
+        <Fragment><h2 id="latest">The first issue comes out January 11, 2027</h2><p>{project.summary}</p></Fragment>
+      )}
+    </section>
+    {past.length > 0 && (
+      <section class="project-section" aria-labelledby="past"><h2 id="past">Past issues</h2>
+        <ol class="report-toc" reversed>{past.map((i) => <li><a href={`/ai-money-report/${i.id}`}>Issue {i.data.number}, <time datetime={isoDate(i.data.date)}>{formatDate(i.data.date)}</time>: {i.data.title}</a></li>)}</ol>
+      </section>
+    )}
+    <NumberPath />
+    <HowMade id="ai-money-report" />
   </div>
-  {issues.length ? <PieceList pieces={issues} label="Issues" /> : <p class="mono secondary empty">Issue 001 comes out January 11, 2027.</p>}
-  {issues.length === 0 && <NumberPath />}
 </Base>

@@ -1,32 +1,15 @@
-// Extra content for project pages and tiles that the registry doesn't carry yet:
-// the lead image, the facts row and the "how it's made" block.
+// The "how it's made" block of each project page.
 // Facts here are method facts taken from each project's own README, not brand copy.
 // Move these into the registry (public fields) once lab-hq adds them.
-import type { ImageMetadata } from 'astro';
-import denverChart from '../assets/projects/denver-sales-chart.jpg';
 
 export type ProjectPage = {
-  figure?: { src: ImageMetadata; alt: string; caption: string };
-  facts: { label: string; value: string }[];
   /** `pending` rows are drafting notes: previews only. */
   howMade: { label: string; text: string; pending?: boolean }[];
   methodsUrl?: string;
-  secondaryLink?: { label: string; href: string };
 };
 
 export const PROJECT_PAGES: Record<string, ProjectPage> = {
   'denver-sales': {
-    figure: {
-      src: denverChart,
-      alt: 'Chart of every sale price since 2015 in Washington Park and West Highland, with a rolling median line for each rising over time.',
-      caption: 'Every sale since 2015 in two of the 17 neighborhoods, as the dashboard shows it. Captured Nov 21, 2026.',
-    },
-    facts: [
-      { label: 'Updated', value: 'Weekly, Mondays' },
-      { label: 'Coverage', value: '17 neighborhoods' },
-      { label: 'History', value: '2015 to now' },
-      { label: 'Source', value: 'Denver open data' },
-    ],
     howMade: [
       {
         label: 'Sources',
@@ -41,13 +24,15 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
     ],
     methodsUrl: 'https://github.com/unclebuck20/denver-dashboard',
   },
-  'ai-money-report': {
-    facts: [
-      { label: 'Cadence', value: 'Every two weeks' },
-      { label: 'Status', value: 'Practice issues' },
-      { label: 'Built from', value: 'Public filings and data' },
-      { label: 'Price', value: 'Free' },
+  'bridge-society': {
+    howMade: [
+      { label: 'Photos', text: 'Wikimedia Commons. Each photo carries its credit in the game.' },
+      { label: 'Fair play', text: 'Everyone gets the same three bridges each day. The answers stay on the server until you lock in a pin.' },
+      { label: 'Privacy', text: 'No account and no ads. Your streak and stats stay in your own browser.' },
+      { label: 'Timmy', text: 'The troll\u2019s lines are written ahead of time, not made up on the spot by an AI.' },
     ],
+  },
+  'ai-money-report': {
     howMade: [
       {
         label: 'Sources',
@@ -66,12 +51,6 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
     ],
   },
   'congress-cards': {
-    facts: [
-      { label: 'Covers', value: 'Every member of Congress' },
-      { label: 'Status', value: 'Being defined' },
-      { label: 'Profiles', value: 'Not published yet' },
-      { label: 'Price', value: 'Free' },
-    ],
     howMade: [
       {
         label: 'Sources',
@@ -82,11 +61,6 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
     ],
   },
   'annual-outings': {
-    facts: [
-      { label: 'For', value: 'One crew, one trip a year' },
-      { label: 'Status', value: 'Pilot with one group' },
-      { label: 'Price', value: 'Free' },
-    ],
     howMade: [
       {
         label: 'Picking the trip',
@@ -100,12 +74,6 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
     ],
   },
   dorkgraphs: {
-    facts: [
-      { label: 'Where', value: 'Here every day, posts on Instagram @dorkgraphs' },
-      { label: 'Cadence', value: 'One set of charts a day' },
-      { label: 'Launch', value: 'January 11, 2027' },
-      { label: 'Price', value: 'Free' },
-    ],
     howMade: [
       { label: 'Sources', text: 'An approved library of public data sources. Numbers are computed in code, not by the AI.' },
       {
@@ -116,7 +84,7 @@ export const PROJECT_PAGES: Record<string, ProjectPage> = {
         label: 'Checks',
         text: 'Reviewers run as separate agents and never grade their own work: one tests every finding, one checks every chart is clear and honest, one scores the finished post.',
       },
-      { label: 'Human check', text: 'A person gives final approval on every set of charts and post.' },
+      { label: 'Human check', text: 'A person gives final approval on every issue and post.' },
     ],
   },
 };

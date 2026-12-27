@@ -1,0 +1,26 @@
+---
+import '@fontsource-variable/inter';
+import '../../styles/dorkgraphs.css';
+import Base from '../../layouts/Base.astro';
+import Slides from '../../components/Slides.astro';
+import { getDorkIssues } from '../../lib/dork-issues';
+
+export async function getStaticPaths() {
+  const issues = await getDorkIssues();
+  return issues.map((issue, i) => ({ params: { number: String(issue.number) }, props: { issue, newer: issues[i - 1], older: issues[i + 1] } }));
+}
+const { issue, newer, older } = Astro.props;
+---
+<Base title={`DorkGraphs ${issue.title}`} description={issue.summary} article={{ date: issue.date, type: 'Report' }} skin="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <div class="wrap" style="padding-block:1.5rem 4rem">
+    <div class="issue-top">
+      <h1><span class="visually-hidden">DorkGraphs </span>{issue.title}</h1>
+      <nav aria-label="Issues">
+        {older && <a href={older.href}>Issue {older.number}</a>}
+        <a href="/dorkgraphs">All issues</a>
+        {newer && <a href={newer.href}>Issue {newer.number}</a>}
+      </nav>
+    </div>
+    <Slides day={issue} />
+  </div>
+</Base>

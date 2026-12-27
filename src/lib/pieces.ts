@@ -1,11 +1,11 @@
 // The one list of everything the lab has published. Home, Latest, project pages and the lab RSS feed read it,
 // so publishing a piece updates every page at once.
 import { getCollection } from 'astro:content';
-import { getDays } from './days';
+import { getDorkIssues } from './dork-issues';
 import { isPreview } from './env';
 
 export const PIECE_TYPES = {
-  daily: { label: 'DorkGraphs', plural: 'DorkGraphs', slug: 'dorkgraphs' },
+  dorkgraphs: { label: 'DorkGraphs', plural: 'DorkGraphs', slug: 'dorkgraphs' },
   issue: { label: 'Issue', plural: 'AI Money Report issues', slug: 'issues' },
   thought: { label: 'Thoughts', plural: 'Thoughts', slug: 'thoughts' },
   notebook: { label: 'Notebook', plural: 'Notebook entries', slug: 'notebook' },
@@ -38,15 +38,15 @@ export function readMinutes(body = '') {
 }
 
 export async function getPieces(): Promise<Piece[]> {
-  const [days, issues, thoughts, notebook] = await Promise.all([
-    getDays(),
+  const [dorks, issues, thoughts, notebook] = await Promise.all([
+    getDorkIssues(),
     getCollection('issues', shown),
     getCollection('thoughts', shown),
     getCollection('notebook', shown),
   ]);
   const pieces: Piece[] = [
-    // DorkGraphs is one entry a day; each report's own page is reached from its day.
-    ...days.map((d) => ({ type: 'daily' as const, label: 'DorkGraphs', title: d.title, summary: d.summary, href: d.href, date: d.date, projects: ['dorkgraphs'], draft: d.draft })),
+    // DorkGraphs is one entry a week; each report's own page is reached from its issue.
+    ...dorks.map((d) => ({ type: 'dorkgraphs' as const, label: 'DorkGraphs', title: `DorkGraphs ${d.title}`, summary: d.summary, href: d.href, date: d.date, projects: ['dorkgraphs'], draft: d.draft })),
     ...issues.map((e) => ({ type: 'issue' as const, label: `AI Money Report · Issue ${String(e.data.number).padStart(3, '0')}`, title: e.data.title, summary: e.data.summary, href: `/ai-money-report/${e.id}`, date: e.data.date, projects: ['ai-money-report'], minutes: readMinutes(e.body), draft: e.data.draft })),
     ...thoughts.map((e) => ({ type: 'thought' as const, label: 'Thoughts', title: e.data.title, summary: e.data.summary, href: `/thoughts/${e.id}`, date: e.data.date, projects: e.data.projects, minutes: readMinutes(e.body), draft: e.data.draft })),
     ...notebook.map((e) => ({ type: 'notebook' as const, label: 'Lab notebook', title: e.data.title, summary: undefined, href: `/notebook#${e.id}`, date: e.data.date, projects: [e.data.project], draft: e.data.draft })),

@@ -1,11 +1,11 @@
-// DorkGraphs is a daily post: one entry per date, holding every chart published that day. The daily run's
-// charts come first in their own order, then any single report published on the same date. The day page, the
-// DorkGraphs archive, the home page, Latest and RSS all read this list.
+// DorkGraphs comes out in weekly issues, dated the Sunday the week ends (dorkgraphs decision log, 2026-12-27).
+// An issue holds the week's group in its own order, then any single report published that week. Issues are
+// numbered from the first one. The issue page, the shelf, the home page, Latest and RSS all read this list.
 import { getReports } from './dorkgraphs';
 import { getDaily } from './pieces';
 
 export type Slide = {
-  /** Anchor on the day page: r031. */
+  /** Anchor on the issue page: r031. */
   id: string;
   title: string;
   dek: string;
@@ -18,14 +18,21 @@ export type Slide = {
   href?: string;
   draft: boolean;
 };
-export type Day = { iso: string; date: Date; title: string; summary: string; href: string; slides: Slide[]; draft: boolean };
+export type Issue = { number: number; iso: string; date: Date; title: string; summary: string; href: string; slides: Slide[]; draft: boolean };
 
 const FIGURE = /<figure class="dg-figure"[\s\S]*?<\/figure>/;
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').trim();
 
 /** 2026-12-24 -> 12/24/2026 */
 export const slashDate = (iso: string) => iso.replace(/^(\d+)-(\d+)-(\d+)$/, '$2/$3/$1');
-export const dayTitle = (iso: string) => `${slashDate(iso)} - DorkGraphs`;
+export const issueTitle = (number: number, iso: string) => `Issue ${number} - ${slashDate(iso)}`;
+
+/** The Sunday that ends the week a date falls in. */
+function weekEnd(date: Date) {
+  const d = new Date(date);
+  d.setUTCDate(d.getUTCDate() + ((7 - d.getUTCDay()) % 7));
+  return d.toISOString().slice(0, 10);
+}
 
 /** Splits off "Method and sources" and keeps heading ids unique when several charts share a page. */
 function explain(html: string, id: string) {
@@ -59,19 +66,20 @@ function reportSlide(r: Awaited<ReturnType<typeof getReports>>[number]): Slide {
 }
 
 /** Newest first. */
-export async function getDays(): Promise<Day[]> {
-  const byDate = new Map<string, Slide[]>();
+export async function getDorkIssues(): Promise<Issue[]> {
+  const byWeek = new Map<string, Slide[]>();
   const add = (date: Date, slides: Slide[]) => {
-    const iso = date.toISOString().slice(0, 10);
-    byDate.set(iso, [...(byDate.get(iso) ?? []), ...slides]);
+    const iso = weekEnd(date);
+    byWeek.set(iso, [...(byWeek.get(iso) ?? []), ...slides]);
   };
   for (const d of await getDaily()) add(d.data.date, dailySlides(d));
   for (const r of (await getReports()).sort((a, b) => a.data.number - b.data.number)) add(r.data.date, [reportSlide(r)]);
-  return [...byDate]
-    .sort(([a], [b]) => b.localeCompare(a))
-    .map(([iso, slides]) => ({
-      iso, date: new Date(iso), title: dayTitle(iso), href: `/dorkgraphs/daily/${iso}`, slides,
+  return [...byWeek]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([iso, slides], i) => ({
+      number: i + 1, iso, date: new Date(iso), title: issueTitle(i + 1, iso), href: `/dorkgraphs/issue-${i + 1}`, slides,
       summary: `${slides.length} chart${slides.length === 1 ? '' : 's'}: ${slides.map((s) => s.title.replace(/\.$/, '')).join('; ')}.`,
       draft: slides.every((s) => s.draft),
-    }));
+    }))
+    .reverse();
 }

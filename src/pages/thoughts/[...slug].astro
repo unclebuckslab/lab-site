@@ -3,7 +3,7 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getThoughts, formatDate } from '../../lib/thoughts';
 import { readMinutes } from '../../lib/pieces';
-import { getProjects } from '../../lib/projects';
+import { getProjects, projectHref } from '../../lib/projects';
 
 export async function getStaticPaths() {
   const posts = await getThoughts();
@@ -24,6 +24,6 @@ const related = getProjects().filter((p) => post.data.projects.includes(p.id));
       </p>
     </header>
     <div class="post-body"><Content /></div>
-    {related.length > 0 && <p class="mono related">About: {related.map((p, i) => <>{i > 0 && ', '}<a href={`/projects/${p.id}`}>{p.name}</a></>)}</p>}
+    {related.length > 0 && <p class="mono related">About: {related.map((p, i) => <>{i > 0 && ', '}<a href={projectHref(p.id)}>{p.name}</a></>)}</p>}
   </article>
 </Base>

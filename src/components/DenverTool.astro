@@ -1,22 +1,17 @@
 ---
 // The Denver tool itself, running on the lab's address (worker/index.js serves /denver/tool/). The frame grows
-// to fit the dashboard, so the page scrolls as one; the map gets a fixed tall frame. `poster` loads the tool
-// only when asked, for pages where it isn't the main thing (its data is about 700 KB).
-interface Props { poster?: boolean }
-const { poster = false } = Astro.props;
+// to fit the dashboard, so the page scrolls as one; the map gets a fixed tall frame.
 const TOOL = '/denver/tool/';
 ---
 <denver-tool class="tool" data-src={TOOL}>
   <div class="tool-bar">
     <nav aria-label="Denver tool">
-      <a href={poster ? '/denver' : TOOL} data-view="" target={poster ? undefined : 'denver-tool'} aria-current={poster ? undefined : 'true'}>Prices</a>
-      <a href={poster ? '/denver#map' : `${TOOL}map.html`} data-view="map.html" target={poster ? undefined : 'denver-tool'}>Map</a>
+      <a href={TOOL} data-view="" target="denver-tool" aria-current="true">Prices</a>
+      <a href={`${TOOL}map.html`} data-view="map.html" target="denver-tool">Map</a>
     </nav>
     <p class="tool-status" role="status"></p>
   </div>
-  {poster
-    ? <a class="tool-poster" href="/denver" data-load><slot /><span class="button primary">Start the tool here</span></a>
-    : <iframe class="tool-frame" name="denver-tool" src={TOOL} title="Denver neighborhood sales tool"></iframe>}
+  <iframe class="tool-frame" name="denver-tool" src={TOOL} title="Denver neighborhood sales tool"></iframe>
 </denver-tool>
 
 <script>
@@ -28,7 +23,7 @@ const TOOL = '/denver/tool/';
     connectedCallback() {
       this.status = this.querySelector('.tool-status')!;
       this.frame = this.querySelector('iframe');
-      this.querySelectorAll<HTMLAnchorElement>('[data-view], [data-load]').forEach((a) =>
+      this.querySelectorAll<HTMLAnchorElement>('[data-view]').forEach((a) =>
         a.addEventListener('click', (e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
           e.preventDefault();
@@ -47,16 +42,9 @@ const TOOL = '/denver/tool/';
     ready() { return this.frame?.contentDocument?.readyState === 'complete' && this.frame.contentWindow!.location.pathname.startsWith(this.dataset.src!); }
 
     open(view: string, hash = '') {
-      if (!this.frame) {
-        this.frame = Object.assign(document.createElement('iframe'), { className: 'tool-frame', title: 'Denver neighborhood sales tool' });
-        this.watch();
-        this.querySelector('.tool-poster')!.replaceWith(this.frame);
-        this.frame.focus();
-      }
       this.status.textContent = 'Loading';
       const url = this.dataset.src! + view + hash;
-      if (this.frame.contentWindow && this.frame.src) this.frame.contentWindow.location.replace(url);
-      else this.frame.src = url;
+      this.frame!.contentWindow!.location.replace(url);
       this.mark(view);
     }
 

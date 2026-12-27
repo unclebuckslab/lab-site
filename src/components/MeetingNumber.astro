@@ -1,0 +1,11 @@
+---
+// Today's meeting number, worked out in the browser: No. 1 was December 8, 2026, and a new one starts at
+// midnight Pacific (crossings site/public/lib/day.js). Without JavaScript it says what never changes.
+---
+<p class="panel-when" data-meeting>New bridges every midnight Pacific.</p>
+<script>
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date());
+  const n = Math.round((Date.parse(today) - Date.parse('2026-12-08')) / 864e5) + 1;
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
+  document.querySelectorAll('[data-meeting]').forEach((el) => { el.textContent = `Meeting No. ${n}, ${day}`; });
+</script>

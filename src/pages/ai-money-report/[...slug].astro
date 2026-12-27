@@ -1,6 +1,8 @@
 ---
-import { render } from 'astro:content';
+// One issue: a long read with its contents beside it.
+import '../../styles/fonts-projects';
 import '../../styles/dorkgraphs.css';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import { getIssues, readMinutes, isoDate } from '../../lib/pieces';
 import { formatDate } from '../../lib/thoughts';
@@ -9,20 +11,18 @@ export async function getStaticPaths() {
   return (await getIssues()).map((issue) => ({ params: { slug: issue.id }, props: { issue } }));
 }
 const { issue } = Astro.props;
-const { Content } = await render(issue);
+const { Content, headings } = await render(issue);
 const d = issue.data;
+const toc = headings.filter((h) => h.depth === 2);
 ---
-<Base title={d.title} description={d.summary} article={{ date: d.date, updated: d.updated, type: 'Report' }}>
-  <article class="post">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/ai-money-report">AI Money Report</a> / Issue {String(d.number).padStart(3, '0')}</nav>
-    <header class="post-head">
+<Base title={d.title} description={d.summary} article={{ date: d.date, updated: d.updated, type: 'Report' }} skin="money">
+  <article class="wrap skin report">
+    <header class="report-head">
+      <p class="report-meta"><a href="/ai-money-report">AI Money Report</a>, {d.draft ? 'sample issue, previews only' : `issue ${d.number}`}, <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{d.updated && <>, updated <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time></>}. {readMinutes(issue.body)} minute read.</p>
       <h1>{d.title}</h1>
-      <p class="dg-dek">{d.summary}</p>
-      <p class="mono secondary">
-        <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time>{d.updated && <> · Updated <time datetime={isoDate(d.updated)}>{formatDate(d.updated)}</time></>} · {readMinutes(issue.body)} min read{d.evidence && ` · ${d.evidence}`}{d.draft && ' · Draft'}
-      </p>
+      <p>{d.summary}</p>
     </header>
-    <div class="post-body"><Content /></div>
-    <p class="mono related">Not investment advice. <a href="/legal/disclosures">Disclosures</a></p>
+    <nav class="report-toc" aria-label="In this issue"><ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>
+    <div class="report-body"><Content /><p style="margin-top:3rem">Not investment advice. <a href="/legal/disclosures">Disclosures</a></p></div>
   </article>
 </Base>

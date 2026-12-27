@@ -1,0 +1,28 @@
+---
+// Bridge Appreciation Society. The game runs at its own address, full screen: it keeps a player's streak in
+// their browser, and it refuses to load inside another page.
+import '../styles/fonts-projects';
+import Base from '../layouts/Base.astro';
+import Arches from '../components/Arches.astro';
+import MeetingNumber from '../components/MeetingNumber.astro';
+import HowMade from '../components/HowMade.astro';
+import { getProjects } from '../lib/projects';
+const project = getProjects().find((p) => p.id === 'bridge-society')!;
+---
+<Base title={project.name} description={project.summary} skin="bridges">
+  <header class="wrap skin hero bridges-hero">
+    <h1>Bridge<br />Appreciation<br />Society</h1>
+    <p>Meets daily. Three bridges, one globe.</p>
+    <a class="button primary" href={project.publicUrl!}>Attend today&rsquo;s meeting</a>
+    <MeetingNumber />
+  </header>
+  <Arches count={5} at={3} full />
+  <div class="under"><div class="wrap">
+    <ol class="rules">
+      <li>Look at a photo of a bridge.</li>
+      <li>Drop a pin on the globe. The closer you are, the more you score, up to 1,000.</li>
+      <li>Score 1,500 across three bridges to get past Timmy, the troll underneath.</li>
+    </ol>
+    <HowMade id="bridge-society" />
+  </div></div>
+</Base>

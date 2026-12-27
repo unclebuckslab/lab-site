@@ -61,7 +61,7 @@ for (const p of registry.projects.filter((p) => p.show_on_site === true && STATU
     html: page(`
       <div class="top"><span class="mono">Uncle Buck&rsquo;s Laboratory</span><span class="mono ${kind}">${esc(TYPE_LABELS[p.type] ?? p.type)}</span></div>
       <div><h1>${esc(p.name)}</h1>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ''}</div>
-      <div class="bottom mono"><span>unclebuckslab.com/projects/${esc(p.id)}</span><span>${STATUS[p.status]}</span></div>`),
+      <div class="bottom mono"><span>unclebuckslab.com</span><span>${STATUS[p.status]}</span></div>`),
   });
 }
 

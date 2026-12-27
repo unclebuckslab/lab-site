@@ -4,8 +4,9 @@ import '@fontsource-variable/ibm-plex-sans';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
+import '../styles/skins.css';
 import Signup from '../components/Signup.astro';
-import { getProjects } from '../lib/projects';
+import { getProjects, projectHref } from '../lib/projects';
 
 interface Props {
   title?: string;
@@ -18,6 +19,8 @@ interface Props {
   feeds?: { title: string; href: string }[];
   /** The page draws its own full-width bands, each with a .wrap inside. */
   bleed?: boolean;
+  /** A project page in its own look (src/styles/skins.css). It draws its own width. */
+  skin?: 'bridges' | 'denver' | 'dorkgraphs' | 'money' | 'outings';
   /** For a published piece: tells search engines what it is. */
   article?: { date: Date; updated?: Date; type?: 'Article' | 'Report' };
 }
@@ -30,6 +33,7 @@ const {
   imageAlt = "Uncle Buck's Laboratory",
   feeds = [],
   bleed = false,
+  skin,
   article,
 } = Astro.props;
 
@@ -37,7 +41,7 @@ const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
 const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
 const projects = getProjects();
-const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver)(\/|$)/.test(path);
+const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver|bridges|annual-outings|congress-cards)(\/|$)/.test(path);
 const year = new Date().getFullYear();
 const home = new URL('/', Astro.site).href;
 const lab = { '@type': 'Organization', '@id': `${home}#lab`, name: siteName, url: home };
@@ -80,26 +84,22 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class:list={['site-header', path === '/' ? 'site-header-home' : 'site-header-slim']}>
       <div class="wrap">
-        <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span><span>Laboratory</span></a>
+        <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span>{' '}<span>Laboratory</span></a>
         {path === '/' && <p class="tagline">An independent research lab exploring AI's capabilities.</p>}
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li>
               <details class="menu" data-menu>
-                <summary class={inProjects ? 'current' : undefined}>Work</summary>
+                <summary class={inProjects ? 'current' : undefined}>Projects</summary>
                 <ul class="menu-list">
                   {projects.map((p) => (
-                    <li><a href={`/projects/${p.id}`} aria-current={path === `/projects/${p.id}` ? 'page' : undefined}>{p.name}</a></li>
+                    <li><a href={projectHref(p.id)} aria-current={path === projectHref(p.id) ? 'page' : undefined}>{p.name}</a></li>
                   ))}
-                  <li class="menu-all"><a href="/dorkgraphs" aria-current={path === '/dorkgraphs' ? 'page' : undefined}>DorkGraphs by day</a></li>
-                  <li><a href="/ai-money-report" aria-current={path === '/ai-money-report' ? 'page' : undefined}>AI Money Report issues</a></li>
-                  <li class="menu-all"><a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>All work</a></li>
                 </ul>
               </details>
             </li>
-            <li><a href="/latest" aria-current={current('/latest')}>Latest</a></li>
             <li><a href="/thoughts" aria-current={current('/thoughts')}>Thoughts</a></li>
             <li><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a></li>
           </ul>
@@ -107,7 +107,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
       </div>
     </header>
 
-    <main id="main" class={bleed ? undefined : 'wrap'}>
+    <main id="main" class={bleed || skin ? undefined : 'wrap'} data-skin={skin}>
       <slot />
     </main>
     {showDispatchSignup && <Signup />}
@@ -117,12 +117,13 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
         <p class="mono">{year} {siteName}. Run by Uncle Buck.</p>
         <nav aria-label="Footer">
           <ul>
+            <li><a href="/latest">Everything published</a></li>
             <li><a href="/notebook">Lab notebook</a></li>
             <li><a href="/standards">Standards</a></li>
             <li><a href="/rss.xml">RSS</a></li>
             <li><a href="/legal/privacy">Privacy</a></li>
             <li><a href="/legal/disclosures">Disclosures</a></li>
-            <li><a href="/licenses/Fraunces-OFL.txt">Font licenses</a></li>
+            <li><a href="/licenses">Font licenses</a></li>
           </ul>
         </nav>
       </div>

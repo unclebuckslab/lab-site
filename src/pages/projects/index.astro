@@ -1,8 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import ProjectsOverview from '../../components/ProjectsOverview.astro';
+import Wall from '../../components/Wall.astro';
 ---
-<Base title="Work" description="The projects of Uncle Buck's Laboratory, live and in the lab.">
-  <div class="page-head"><h1>Work</h1></div>
-  <ProjectsOverview heading="h2" />
+<Base title="Projects" description="The projects of Uncle Buck's Laboratory." bleed>
+  <h1 class="visually-hidden">Projects</h1>
+  <Wall />
 </Base>

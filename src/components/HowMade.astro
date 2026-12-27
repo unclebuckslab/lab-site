@@ -1,0 +1,16 @@
+---
+// "How it's made" for a project page. Method facts, from src/data/project-pages.ts.
+import Pending from './Pending.astro';
+import { isPreview } from '../lib/env';
+import { projectPage } from '../data/project-pages';
+interface Props { id: string }
+const page = projectPage(Astro.props.id);
+const rows = page?.howMade.filter((h) => isPreview || !h.pending) ?? [];
+---
+{rows.length > 0 && (
+  <section class="made" aria-labelledby="how">
+    <h2 id="how">How it&rsquo;s made</h2>
+    <dl>{rows.map((h) => <div><dt>{h.label}</dt><dd>{h.pending ? <Pending>{h.text}</Pending> : h.text}</dd></div>)}</dl>
+    {page?.methodsUrl && <p style="margin-top:1.75rem"><a class="more" href={page.methodsUrl}>Methods and code on GitHub</a></p>}
+  </section>
+)}

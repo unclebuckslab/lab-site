@@ -1,14 +1,16 @@
 ---
-// The Denver tool's own address (decision 2026-11-25-denver-stable-url).
+// The Denver tool (decision 2026-11-25-denver-stable-url). The tool is the page; how it's made sits under it.
+import '@fontsource-variable/inter';
 import Base from '../layouts/Base.astro';
 import DenverTool from '../components/DenverTool.astro';
+import HowMade from '../components/HowMade.astro';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'denver-sales')!;
 ---
-<Base title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name}>
-  <div class="page-head tool-head">
-    <h1>{project.name}</h1>
-    <p class="lede">{project.summary} <a href="/projects/denver-sales#how">How it&rsquo;s made</a></p>
+<Base title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name} skin="denver">
+  <div class="wide denver-page">
+    <header class="denver-top"><h1>{project.name}</h1><p>Every sale since 2015 in 17 neighborhoods. <a href="#how">How it&rsquo;s made</a></p></header>
+    <DenverTool />
+    <HowMade id="denver-sales" />
   </div>
-  <DenverTool />
 </Base>

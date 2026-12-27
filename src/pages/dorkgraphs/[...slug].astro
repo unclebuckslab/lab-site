@@ -6,8 +6,7 @@ import Base from '../../layouts/Base.astro';
 import { getReports } from '../../lib/dorkgraphs';
 import { formatDate } from '../../lib/thoughts';
 import { readMinutes } from '../../lib/pieces';
-import { getDays, slashDate } from '../../lib/days';
-import DayList from '../../components/DayList.astro';
+import { getDorkIssues } from '../../lib/dork-issues';
 
 export async function getStaticPaths() {
   const reports = await getReports();
@@ -17,12 +16,11 @@ export async function getStaticPaths() {
 const { report } = Astro.props;
 const { Content } = await render(report);
 const d = report.data;
-const iso = d.date.toISOString().slice(0, 10);
-const days = (await getDays()).slice(0, 3);
+const issue = (await getDorkIssues()).find((i) => i.slides.some((s) => s.href === `/dorkgraphs/${report.id}`));
 ---
-<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
-  <article class="post dg-report">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> / <a href={`/dorkgraphs/daily/${iso}`}>{slashDate(iso)}</a></nav>
+<Base title={d.title} description={d.dek} article={{ date: d.date, updated: d.updated, type: 'Report' }} skin="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <div class="wrap" style="padding-block:0 3rem"><article class="post dg-report">
+    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/dorkgraphs">DorkGraphs</a> {issue && <>/ <a href={issue.href}>{issue.title}</a></>}</nav>
     <header class="post-head">
       {d.format && <p class="mono dg-kicker">{d.format}</p>}
       <h1>{d.title}</h1>
@@ -34,6 +32,5 @@ const days = (await getDays()).slice(0, 3);
       </p>
     </header>
     <div class="post-body"><Content /></div>
-  </article>
-  <section class="project-section" aria-labelledby="more"><h2 id="more">More from DorkGraphs</h2><DayList days={days} /></section>
+  </article></div>
 </Base>

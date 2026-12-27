@@ -1,9 +1,9 @@
 ---
-// A day of DorkGraphs as a slideshow: one chart and its explanation at a time. Buttons, arrow keys, a swipe or
+// An issue of DorkGraphs as a slideshow: one chart and its explanation at a time. Buttons, arrow keys, a swipe or
 // the list underneath move through it, and each chart keeps its own link (#r031). Without JavaScript every
 // chart shows, one after another.
-import type { Day } from '../lib/days';
-interface Props { day: Day; heading?: 'h2' | 'h3' }
+import type { Issue } from '../lib/dork-issues';
+interface Props { day: Issue; heading?: 'h2' | 'h3' }
 const { day, heading: H = 'h2' } = Astro.props;
 const n = day.slides.length;
 ---

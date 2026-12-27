@@ -1,0 +1,85 @@
+---
+// The projects, each in its own colors with one thing to look at and one thing to do.
+import { Image } from 'astro:assets';
+import '../styles/fonts-projects';
+import '../styles/dorkgraphs.css';
+import Arches from './Arches.astro';
+import Cover from './Cover.astro';
+import MeetingNumber from './MeetingNumber.astro';
+import Neighborhoods from './Neighborhoods.astro';
+import SampleCard from './SampleCard.astro';
+import { getProjects } from '../lib/projects';
+import { getDorkIssues } from '../lib/dork-issues';
+import { getIssues } from '../lib/pieces';
+import trip from '../assets/projects/outings-trip.png';
+const has = new Map(getProjects().map((p) => [p.id, p]));
+const [dork] = await getDorkIssues();
+const [money] = (await getIssues()).filter((i) => !i.data.draft);
+---
+<div class="wall">
+  {has.has('bridge-society') && (
+    <article class="panel panel-5 panel-bridges" data-skin="bridges">
+      <div class="panel-words">
+        <h2><a href="/bridges">Bridge Appreciation Society</a></h2>
+        <p>Three bridges, one globe. Drop a pin where you think each one is.</p>
+        <a class="button primary" href="/bridges">Attend today&rsquo;s meeting</a>
+        <MeetingNumber />
+      </div>
+      <Arches />
+    </article>
+  )}
+  {has.has('denver-sales') && (
+    <article class="panel panel-7 panel-side" data-skin="denver">
+      <div class="panel-words">
+        <h2><a href="/denver">Denver Neighborhood Sales</a></h2>
+        <p>Every home sale since 2015 in 17 neighborhoods. New sales every Monday.</p>
+        <a class="button primary" href="/denver">Use the tool</a>
+      </div>
+      <Neighborhoods />
+    </article>
+  )}
+  {has.has('dorkgraphs') && dork && (
+    <article class="panel panel-7 panel-side" data-skin="dorkgraphs">
+      <div class="panel-words">
+        <h2><a href="/dorkgraphs">DorkGraphs</a></h2>
+        <p>The numbers behind living in America now. A new issue every week.</p>
+        <a class="button primary" href={dork.href}>Read issue {dork.number}</a>
+      </div>
+      <Cover issue={dork} heading="p" />
+    </article>
+  )}
+  {has.has('ai-money-report') && (
+    <article class="panel panel-5 panel-money" data-skin="money">
+      <div class="panel-words">
+        <h2><a href="/ai-money-report">AI Money Report</a></h2>
+        <p>{has.get('ai-money-report')!.summary}</p>
+        <a class="button primary" href={money ? `/ai-money-report/${money.id}` : '/ai-money-report'}>{money ? `Read issue ${money.data.number}` : 'See how it works'}</a>
+      </div>
+      <dl class="ledger">
+        <div><dt>How often</dt><dd>One long report every two weeks</dd></div>
+        <div><dt>Built from</dt><dd>Public filings, each one linked</dd></div>
+        <div><dt>{money ? 'Latest' : 'First issue'}</dt><dd>{money ? money.data.title : 'January 11, 2027'}</dd></div>
+      </dl>
+    </article>
+  )}
+  {has.has('annual-outings') && (
+    <article class="panel panel-7 panel-side panel-outings" data-skin="outings">
+      <div class="panel-words">
+        <h2><a href="/annual-outings">Annual Outings</a></h2>
+        <p>A free app that gets one group of friends on a trip every year. Follow along as it gets built.</p>
+        <a class="button primary" href="/annual-outings">Follow the build</a>
+      </div>
+      <Image class="trip-card" src={trip} width={350} densities={[1, 2]} alt="A trip in the app: a Catskills cabin, dates, your own estimate of $860, and the buttons I'm in, Maybe and Can't. Made-up crew." />
+    </article>
+  )}
+  {has.has('congress-cards') && (
+    <article class="panel panel-5 panel-congress">
+      <div class="panel-words">
+        <h2><a href="/congress-cards">Congress Cards</a></h2>
+        <p>A sourced card for every member of Congress. One standard for every party. In the works.</p>
+        <a class="button" href="/congress-cards">Read the plan</a>
+      </div>
+      <SampleCard />
+    </article>
+  )}
+</div>

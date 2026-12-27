@@ -53,10 +53,24 @@ const TYPE_LABELS: Record<string, string> = {
 // Used until the registry carries stage_note and next_up (lab-hq decision 2026-12-24-site-rebuild).
 const STAGE_FALLBACK: Record<string, { stage?: string; next?: string }> = {
   'denver-sales': { stage: 'Updated every Monday' },
-  dorkgraphs: { stage: 'Publishing' },
+  'bridge-society': { stage: 'New bridges every midnight Pacific' },
+  dorkgraphs: { stage: 'One issue a week' },
   'ai-money-report': { stage: 'Practice issues', next: 'issue 001, January 11, 2027' },
   'congress-cards': { stage: 'Being defined' },
   'annual-outings': { stage: 'Pilot with one group' },
+};
+
+// Each project has one address on the site.
+const ADDRESS: Record<string, string> = {
+  'denver-sales': '/denver', 'bridge-society': '/bridges', dorkgraphs: '/dorkgraphs', 'ai-money-report': '/ai-money-report',
+  'annual-outings': '/annual-outings', 'congress-cards': '/congress-cards',
+};
+export const projectHref = (id: string) => ADDRESS[id] ?? '/projects';
+
+// Shown until the registry carries it (lab-hq decision 2026-12-27-project-formats).
+const BRIDGES: RegistryProject = {
+  id: 'bridge-society', name: 'Bridge Appreciation Society', type: 'product', stage: 'operate', status: 'live', show_on_site: true, priority: 2,
+  public_url: 'https://crossings.pages.dev', summary: 'A daily game. Three photos of bridges, one globe, and a pin to drop where you think each one is.',
 };
 
 export const typeLabel = (t: string) => TYPE_LABELS[t] ?? t;
@@ -71,7 +85,8 @@ export const stageLine = (p: Project) => [statusLabel(p), p.stageNote, p.nextUp 
 
 export function getProjects(): Project[] {
   const data = yaml.load(raw) as { projects: RegistryProject[] };
-  return data.projects
+  const all = data.projects.some((p) => p.id === BRIDGES.id) ? data.projects : [...data.projects, BRIDGES];
+  return all
     .filter((p) => p.show_on_site === true && SHOWN_STATUSES.has(p.status))
     .map((p) => ({
       id: p.id,
