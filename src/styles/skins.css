@@ -111,7 +111,7 @@ a.cover:hover .cover-title { text-decoration: underline; text-decoration-thickne
 /* Bridges: the start screen's bridge, then what's underneath it. */
 .bridges-hero .button { font-size: 1.125rem; min-height: 3.75rem; padding-inline: 2.25rem; margin: 1.75rem 0 0; border-radius: 6px; }
 .bridges-hero { padding-bottom: 1.5rem; }
-.bridges-hero h1 { font-size: clamp(2.4rem, 12.8vw, 3rem); }
+.bridges-hero h1 { font-size: clamp(2rem, 11.6vw, 3rem); }
 @media (min-width: 30rem) { .bridges-hero h1 { font-size: clamp(3rem, 9.5vw, 8rem); } }
 .arches-full { width: 100%; margin: 0; }
 [data-skin='bridges'] { overflow-x: clip; }
