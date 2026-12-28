@@ -1,11 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Wall from '../../components/Wall.astro';
-import { CHAPTERS } from '../../data/lab';
+import Chapters from '../../components/Chapters.astro';
 ---
 <Base title="Projects" description="The projects of Uncle Buck's Laboratory." bleed>
   <h1 class="visually-hidden">Projects</h1>
-  {CHAPTERS.map((c) => (
-    <section aria-labelledby={c.id}><header class="chapter"><h2 id={c.id}>{c.title}</h2><p>{c.text}</p></header><Wall projects={c.projects} /></section>
-  ))}
+  <Chapters />
 </Base>

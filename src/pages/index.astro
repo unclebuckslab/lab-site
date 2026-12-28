@@ -1,25 +1,29 @@
 ---
 import Base from '../layouts/Base.astro';
-import Wall from '../components/Wall.astro';
-import { LAB, STEPS, CHAPTERS } from '../data/lab';
+import Chapters from '../components/Chapters.astro';
+import Mark from '../components/Mark.astro';
+import { LAB, CHAPTERS, BENCH, TOOLS, SHORT } from '../data/lab';
+import { getProjects, projectHref } from '../lib/projects';
+const names = new Map(getProjects().map((p) => [p.id, p.name]));
+const marks = [
+  ...CHAPTERS.flatMap((c) => c.projects).filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id)!, href: projectHref(id) })),
+  ...TOOLS.map((t) => ({ id: t.id, name: t.name, href: `/tools#${t.id}` })),
+  ...BENCH.projects.filter((id) => names.has(id)).map((id) => ({ id, name: names.get(id)!, href: projectHref(id) })),
+];
 ---
 <Base bleed description={LAB.short}>
-  <section class="intro" aria-labelledby="intro">
-    <div class="intro-words">
-      <h1 id="intro">{LAB.question}</h1>
-      <p>{LAB.what}</p>
-      <p class="intro-go"><a class="button" href="#projects">See the projects</a><a class="button" href="/about">About the lab</a></p>
+  <section class="opening" aria-labelledby="lab">
+    <div class="opening-top">
+      <h1 id="lab"><span>Uncle Buck&rsquo;s</span>{' '}<span>Laboratory</span></h1>
+      <p>{LAB.line}</p>
     </div>
-    <ol class="steps" aria-label="How every project gets made">
-      {STEPS.map((s) => <li class={s.who === 'AI agents' ? 'agents' : undefined}><p class="step-who"><strong>{s.who}</strong> {s.does}</p><p>{s.text}</p></li>)}
-    </ol>
+    <ul class="marks" aria-label="Everything in the lab">
+      {marks.map((m) => <li><a href={m.href}><Mark id={m.id} /><span>{SHORT[m.id] ?? m.name}</span></a></li>)}
+    </ul>
   </section>
-  <div id="projects">
-    {CHAPTERS.map((c) => (
-      <section aria-labelledby={c.id}>
-        <header class="chapter"><h2 id={c.id}>{c.title}</h2><p>{c.text}</p></header>
-        <Wall projects={c.projects} />
-      </section>
-    ))}
-  </div>
+  <section class="hello" aria-label="Who's behind it">
+    <p>I&rsquo;m not a software engineer. I&rsquo;m a generalist who works in tech, and this is where I follow my curiosity and find out what I can build with AI, mostly with Claude. Some of it only helps me. Some of it is for you.</p>
+    <p><a class="button" href="/about">About me</a></p>
+  </section>
+  <Chapters />
 </Base>

@@ -6,7 +6,7 @@ import '../styles/fonts-projects';
 import Base from '../layouts/Base.astro';
 import PickDemo from '../components/PickDemo.astro';
 import OutingsScreens from '../components/OutingsScreens.astro';
-import HowMade from '../components/HowMade.astro';
+import GoodToKnow from '../components/GoodToKnow.astro';
 import { STORIES } from '../data/lab';
 import Story from '../components/Story.astro';
 import home from '../assets/projects/outings-home.png';
@@ -49,6 +49,6 @@ const shots = {
       </section>
     )}
     {posts.length > 0 ? <p class="secondary">Screens from the pilot build, with a made-up crew.</p> : <OutingsScreens />}
-    <HowMade id="annual-outings" />
+    <GoodToKnow id="annual-outings" />
   </div>
 </Base>

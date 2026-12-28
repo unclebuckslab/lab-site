@@ -1,0 +1,11 @@
+---
+// Everything in the lab, grouped by what a visitor can do with it.
+import Wall from './Wall.astro';
+import Tools from './Tools.astro';
+import { CHAPTERS, PERSONAL, BENCH } from '../data/lab';
+---
+{CHAPTERS.map((c) => (
+  <section aria-labelledby={c.id}><header class="chapter"><h2 id={c.id}>{c.title}</h2><p>{c.text}</p></header><Wall projects={c.projects} /></section>
+))}
+<section aria-labelledby={PERSONAL.id}><header class="chapter"><h2 id={PERSONAL.id}><a href="/tools">{PERSONAL.title}</a></h2><p>{PERSONAL.text}</p></header><Tools /></section>
+<section aria-labelledby={BENCH.id}><header class="chapter"><h2 id={BENCH.id}>{BENCH.title}</h2><p>{BENCH.text}</p></header><Wall projects={BENCH.projects} /></section>

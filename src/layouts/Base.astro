@@ -45,7 +45,7 @@ const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
 const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
 const projects = getProjects();
-const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver|bridges|annual-outings|congress-cards)(\/|$)/.test(path);
+const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver|tools|bridges|annual-outings|congress-cards)(\/|$)/.test(path);
 const year = new Date().getFullYear();
 const home = new URL('/', Astro.site).href;
 const lab = { '@type': 'Organization', '@id': `${home}#lab`, name: siteName, url: home };
@@ -90,7 +90,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
     <a class="skip" href="#main">Skip to content</a>
     <header class:list={['site-header', path === '/' ? 'site-header-home' : 'site-header-slim']}>
       <div class="wrap">
-        <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span>{' '}<span>Laboratory</span></a>
+        <a class:list={['brand', path === '/' && 'visually-hidden']} href="/"><span>Uncle Buck&rsquo;s</span>{' '}<span>Laboratory</span></a>
         <nav class="site-nav" aria-label="Main">
           <ul>
             <li>
@@ -100,11 +100,12 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
                   {projects.map((p) => (
                     <li><a href={projectHref(p.id)} aria-current={path === projectHref(p.id) ? 'page' : undefined}>{p.name}</a></li>
                   ))}
+                  <li class="menu-all"><a href="/tools" aria-current={path === '/tools' ? 'page' : undefined}>Tools I built for myself</a></li>
                 </ul>
               </details>
             </li>
             <li><a href="/thoughts" aria-current={current('/thoughts')}>Thoughts</a></li>
-            <li><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a></li>
+            <li><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About me</a></li>
           </ul>
         </nav>
       </div>
@@ -118,7 +119,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
 
     <footer class="site-footer">
       <div class="wrap">
-        <p class="mono">{year} {siteName}. Run by Uncle Buck.</p>
+        <p class="mono">{year} {siteName}</p>
         <nav aria-label="Footer">
           <ul>
             <li><a href="/latest">Everything published</a></li>

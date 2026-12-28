@@ -46,12 +46,14 @@ p.summary { font-size: 32px; line-height: 1.3; color: var(--color-text-secondary
 .bottom { display: flex; justify-content: space-between; color: var(--color-text-secondary); }
 </style></head><body><div class="card">${body}</div></body></html>`;
 
+// The default is the home page's opening: the lab's name over every project's mark (taken from the last build).
+const marks = [...((await readFile(resolve(root, 'dist/index.html'), 'utf8').catch(() => '')).match(/<ul class="marks"[\s\S]*?<\/ul>/)?.[0] ?? '').matchAll(/<svg class="mark"[\s\S]*?<\/svg>(?=<span>)/g)].map((m) => m[0]);
+if (!marks.length) throw new Error('og: run npm run build first; the default image uses the marks in dist/index.html');
 const cards = [{
   file: 'default',
-  html: page(`
-    <div class="top"><span class="mono">Research · analysis · building in public</span></div>
-    <div><h1 class="brand">Uncle Buck&rsquo;s<br>Laboratory</h1></div>
-    <div class="bottom mono"><span>unclebuckslab.com</span></div>`),
+  html: page('').replace(/<body>[\s\S]*<\/body>/, `<body style="background:#24473A;color:#F5F6F4;position:relative;overflow:hidden">
+    <h1 style="font-size:236px;line-height:.82;letter-spacing:-.045em;font-variation-settings:'opsz' 144;max-width:none;padding:44px 0 0 40px">Uncle Buck&rsquo;s<br>Laboratory</h1>
+    <div style="position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(${marks.length},1fr)">${marks.join('')}</div></body>`),
 }];
 
 for (const p of registry.projects.filter((p) => p.show_on_site === true && STATUS[p.status])) {

@@ -1,13 +1,12 @@
 ---
-// The end of every project page: which lab this came from, and what else is in it.
-import { LAB } from '../data/lab';
+// The end of every project page: where this came from, and what else is there.
+import Mark from './Mark.astro';
+import { TOOLS, SHORT } from '../data/lab';
 import { getProjects, projectHref } from '../lib/projects';
 interface Props { id: string }
-const others = getProjects().filter((p) => p.id !== Astro.props.id);
+const others = [...getProjects().filter((p) => p.id !== Astro.props.id).map((p) => ({ id: p.id, name: p.name, href: projectHref(p.id) })), ...TOOLS.map((t) => ({ id: t.id, name: t.name, href: `/tools#${t.id}` }))];
 ---
 <aside class="from-lab" aria-labelledby="from-lab">
-  <div class="wrap">
-    <div><h2 id="from-lab">From Uncle Buck&rsquo;s Laboratory</h2><p>{LAB.short} <a href="/about">About the lab</a></p></div>
-    <nav aria-label="Other projects"><ul>{others.map((p) => <li><a href={projectHref(p.id)}>{p.name}</a></li>)}</ul></nav>
-  </div>
+  <div class="wrap"><h2 id="from-lab">More from the lab</h2><p>Uncle Buck&rsquo;s Laboratory is my personal research and creative lab, where I build things alongside AI. <a href="/about">About me</a></p></div>
+  <ul class="marks">{others.map((m) => <li><a href={m.href}><Mark id={m.id} /><span>{SHORT[m.id] ?? m.name}</span></a></li>)}</ul>
 </aside>

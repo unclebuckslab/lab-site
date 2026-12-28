@@ -1,0 +1,7 @@
+---
+import Mark from './Mark.astro';
+import { TOOLS } from '../data/lab';
+---
+<ul class="tools-row">
+  {TOOLS.map((t) => <li><a href={`/tools#${t.id}`}><Mark id={t.id} /><h3>{t.name}</h3><p>{t.short}</p></a></li>)}
+</ul>

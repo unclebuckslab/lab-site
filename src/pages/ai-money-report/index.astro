@@ -1,8 +1,8 @@
 ---
 import '../../styles/fonts-projects';
 import Base from '../../layouts/Base.astro';
-import NumberPath from '../../components/NumberPath.astro';
-import HowMade from '../../components/HowMade.astro';
+import SampleClaims from '../../components/SampleClaims.astro';
+import GoodToKnow from '../../components/GoodToKnow.astro';
 import Story from '../../components/Story.astro';
 import { getIssues, isoDate } from '../../lib/pieces';
 import { formatDate } from '../../lib/thoughts';
@@ -24,7 +24,7 @@ const project = getProjects().find((p) => p.id === 'ai-money-report')!;
           <div><p>{latest.data.summary}</p><p style="margin-top:1rem"><a class="button primary" style="margin:0" href={`/ai-money-report/${latest.id}`}>Read {latest.data.draft ? 'the sample' : `issue ${latest.data.number}`}</a></p></div>
         </Fragment>
       ) : (
-        <Fragment><h2 id="latest">The first issue comes out January 11, 2027</h2><p>{project.summary}</p></Fragment>
+        <Fragment><h2 id="latest">The first issue comes out January 11, 2027</h2><p>Want it by email? Sign up at the bottom of this page.</p></Fragment>
       )}
     </section>
     {past.length > 0 && (
@@ -32,7 +32,10 @@ const project = getProjects().find((p) => p.id === 'ai-money-report')!;
         <ol class="report-toc" reversed>{past.map((i) => <li><a href={`/ai-money-report/${i.id}`}>Issue {i.data.number}, <time datetime={isoDate(i.data.date)}>{formatDate(i.data.date)}</time>: {i.data.title}</a></li>)}</ol>
       </section>
     )}
-    <NumberPath />
-    <HowMade id="ai-money-report" />
+    <section class="project-section labels-how" aria-labelledby="labels">
+      <div><h2 id="labels">You&rsquo;ll always know what kind of claim you&rsquo;re reading</h2><p>A fact comes from a document. A stated claim is what a company says about itself. &ldquo;Our read&rdquo; is an opinion, and it says so.</p></div>
+      <SampleClaims />
+    </section>
+    <GoodToKnow id="ai-money-report" />
   </div>
 </Base>

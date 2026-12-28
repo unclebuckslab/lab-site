@@ -3,7 +3,7 @@
 import '@fontsource-variable/inter';
 import Base from '../layouts/Base.astro';
 import DenverTool from '../components/DenverTool.astro';
-import HowMade from '../components/HowMade.astro';
+import GoodToKnow from '../components/GoodToKnow.astro';
 import Story from '../components/Story.astro';
 import { STORIES } from '../data/lab';
 import { getProjects } from '../lib/projects';
@@ -14,6 +14,6 @@ const project = getProjects().find((p) => p.id === 'denver-sales')!;
     <header class="denver-top"><h1>{project.name}</h1><p>{STORIES['denver-sales'].what}</p></header>
     <DenverTool />
     <Story id="denver-sales" what={false} />
-    <HowMade id="denver-sales" />
+    <GoodToKnow id="denver-sales" />
   </div>
 </Base>

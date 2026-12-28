@@ -1,31 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
-import { LAB, STEPS, CHAPTERS, STORIES } from '../data/lab';
-import { getProjects, projectHref } from '../lib/projects';
-const projects = new Map(getProjects().map((p) => [p.id, p]));
+import Pending from '../components/Pending.astro';
+import { LAB } from '../data/lab';
 ---
-<Base title="About" description="What Uncle Buck's Laboratory is, why it exists, who runs it and how the work gets made.">
-  <div class="prose about">
-    <h1>About the lab</h1>
-    <p class="lede">{LAB.short}</p>
+<Base title="About me" description={LAB.short}>
+  <div class="about">
+    <h1>About me</h1>
+    <p class="about-lead">I&rsquo;m a generalist. I&rsquo;m curious about a lot of things, and I finally get to build them.</p>
+    <div class="about-body">
+      <p>I work in tech, close to AI, but I&rsquo;m not a software engineer. That puts me in an odd and useful spot. I see what these tools can do, and I come at them the way most people will: with an idea and no idea how to code it.</p>
+      <p>Uncle Buck&rsquo;s Laboratory is my creative outlet. I call it a lab because experimenting is what I do here. I try something, see what comes out, and keep what works. It might be a game about bridges or a report on who&rsquo;s paying for AI. It might be a page that watches sneaker prices for me.</p>
+      <p><Pending>YOURS TO ADD: a few lines only you can write. Where your curiosity comes from, what you were like before this, what you do when you&rsquo;re not at a screen.</Pending></p>
 
-    <h2>Why it exists</h2>
-    <p>AI agents can now do work that used to take a team: research, writing code, reading thousands of pages. An agent is software that takes on a job and carries it out by itself. What isn&rsquo;t clear is how much of that work holds up, and what one person can make with it.</p>
-    <p>The lab finds out by building things that are useful or interesting to other people, and showing how each one was made. That includes the costs and the failures. AI should make life better for everyone, and that won&rsquo;t happen if people only hear from the companies selling it.</p>
+      <h2 id="ai">How I work with AI</h2>
+      <p>Mostly with Claude, and a lot like working alongside a very fast robot. I bring the idea, the taste and the last word. It does a lot of the research, the code and the first drafts. We go back and forth until I like it.</p>
+      <p>I couldn&rsquo;t have built most of this by myself, and I won&rsquo;t pretend I did. What I can promise is that I look at new work before it goes public, that numbers come with their sources, and that I&rsquo;ll say so when something&rsquo;s wrong. A few things update on their own after automated checks, like new home sales and new bridges. <a href="/standards">The rest is in the standards.</a></p>
 
-    <h2>How the work gets made</h2>
-    <ol class="steps about-steps">{STEPS.map((s) => <li class={s.who === 'AI agents' ? 'agents' : undefined}><p class="step-who"><strong>{s.who}</strong> {s.does}</p><p>{s.text}</p></li>)}</ol>
-    <p>Every project follows <a href="/standards">the same seven standards</a>. <a href="/notebook">The lab notebook</a> says what the agents did, what was checked and what broke. The lab&rsquo;s operating manual is public too: <a href="https://github.com/unclebuckslab/lab-hq">read it on GitHub</a>.</p>
+      <h2>Build your own</h2>
+      <p>Some of <a href="/tools">the tools I made for myself</a> could be useful to you. I&rsquo;ll show what each one does here, and I&rsquo;m turning the build into kits you can give to your own AI. Those will cost a little, and they help pay for the lab.</p>
 
-    <h2>What the lab makes</h2>
-    {CHAPTERS.map((c) => (
-      <Fragment>
-        <h3>{c.title}</h3>
-        <ul class="about-projects">{c.projects.filter((id) => projects.has(id)).map((id) => <li><a href={projectHref(id)}>{projects.get(id)!.name}</a><p>{STORIES[id].what}</p></li>)}</ul>
-      </Fragment>
-    ))}
-
-    <h2>Who runs it</h2>
-    <p>Uncle Buck is a real person, and the name on the door. He chooses the projects, directs the agents and answers for what gets published. The agents are his lab rats.</p>
+      <h2>What stays out</h2>
+      <p>My day job. Nothing here comes from it or speaks for it.</p>
+      <p class="about-small">The lab uses Claude, which is made by Anthropic. It isn&rsquo;t part of Anthropic or endorsed by it.</p>
+    </div>
   </div>
 </Base>
