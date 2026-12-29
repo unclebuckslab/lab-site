@@ -2,7 +2,6 @@
 import { GOOD_TO_KNOW } from '../data/project-pages';
 interface Props { id: string }
 ---
-<section class="made" aria-labelledby="know">
-  <h2 id="know">Good to know</h2>
+<section class="made" aria-label="Good to know">
   <dl>{GOOD_TO_KNOW[Astro.props.id].map((h) => <div><dt>{h.label}</dt><dd>{h.text}</dd></div>)}</dl>
 </section>

@@ -1,9 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
 ---
 <Base title="Not found" showDispatchSignup={false} bleed>
+  <div class="lost"><Logo />
   <h1 class="page-title">Nothing here</h1>
   <div class="wrap prose">
     <p>That page doesn't exist. <a href="/">Back to the lab</a>.</p>
-  </div>
+  </div></div>
 </Base>

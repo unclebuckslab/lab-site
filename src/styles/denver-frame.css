@@ -1,0 +1,33 @@
+/* Added to the Denver tool's own pages inside the frame on /denver, so the tool wears the lab's look here.
+   The tool's own repo and address are unchanged. */
+:root, :root[data-theme] { color-scheme: light; --bg: #F1F1EE; --surface: #FFFFFF; --border: #C9C9C4; --grid: #E4E4DF; --text: #0B0C0E; --text-2: #3C3F43; --text-3: #5A5D61; --accent: #0F5FD6; --chip: #E2E2DD; --hover: #E9E9E4; --s1: #0F5FD6; --s2: #D9480F; --new-bg: #D6E6FF; --new-fg: #0B4BAA; }
+body { font-family: 'Mona Sans Variable', sans-serif; font-size: 15px; }
+header h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.num { font-variant-numeric: normal; }
+.wrap { max-width: none; padding: 14px 0 28px; }
+.filters { margin-top: 14px; gap: 10px 22px; }
+.seg, .seg button, .card, .tile, .btn, .search, .tip, .cmp, .badge, .warn, .maplink, .ctl select, .legend, .maplibregl-popup-content { border-radius: 0 !important; }
+.seg { background: none; padding: 0; gap: 2px; }
+.seg button { min-height: 44px; padding: 0 14px; font-size: 14px; background: #FFFFFF; color: var(--text); font-weight: 550; }
+.seg button[aria-pressed="true"] { background: var(--text); color: #F1F1EE; box-shadow: none; }
+.btn, .search, .ctl select { min-height: 44px; border: 2px solid var(--text); font-size: 14px; }
+.tiles { gap: 0; margin: 26px 0 34px; border-top: 2px solid var(--text); }
+.tile { background: none; border: 0; padding: 14px 22px 0 0; }
+.tile .label { font-size: 14px; }
+.tile .value { font-size: clamp(30px, 4.4vw, 60px); font-weight: 700; font-stretch: 112%; letter-spacing: -.05em; line-height: 1.05; }
+.tile .sub { font-size: 14px; }
+.stack { gap: 34px; }
+.stack > .card, .wrap > .card { background: none; border: 0; border-top: 2px solid var(--text); padding: 16px 0 0; }
+h2, .detailhead h2 { font-size: 26px; font-stretch: 112%; letter-spacing: -.035em; line-height: 1.1; margin-bottom: 6px; }
+.hint, .note { font-size: 14px; }
+.legend { font-size: 14px; }
+table { font-size: 15px; }
+th { font-size: 14px; border-bottom: 2px solid var(--text); }
+td { padding: 11px 8px; }
+th:first-child, td:first-child { padding-left: 0; }
+tr.cluster td { font-size: 15px; text-transform: none; letter-spacing: 0; font-weight: 650; color: var(--text); padding-top: 20px; }
+.nblink { min-height: 24px; font-weight: 600; }
+.cmp { width: 24px; height: 24px; border: 2px solid var(--text); }
+.tip { box-shadow: none; border: 2px solid var(--text); font-size: 14px; }
+:focus-visible { outline: 3px solid var(--text) !important; outline-offset: 2px !important; }
+@media (max-width: 760px) { .wrap { padding-inline: 20px; } .tiles { row-gap: 18px; } .tile .value { font-size: 34px; } }

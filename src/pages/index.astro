@@ -4,23 +4,20 @@ import Hero from '../components/Hero.astro';
 import Nav from '../components/Nav.astro';
 import Arches from '../components/Arches.astro';
 import ToolSample from '../components/ToolSample.astro';
+import SaleStrips from '../components/SaleStrips.astro';
 import MeetingNumber from '../components/MeetingNumber.astro';
 import '../styles/fonts-dork';
 import { LAB, STORIES, PERSONAL, TOOLS } from '../data/lab';
 import denver from '../data/denver-summary.json';
 import { getDorkIssues } from '../lib/dork-issues';
 import { toChart } from '../lib/charts';
-import { getIssues, getPieces } from '../lib/pieces';
+import { getIssues } from '../lib/pieces';
 import { formatDate } from '../lib/thoughts';
 
 const [dork] = await getDorkIssues();
 const slide = dork && dork.slides[0];
 const chart = slide && toChart(slide, { href: dork.href, date: dork.date });
 const report = (await getIssues()).find((i) => !i.data.draft);
-const thought = (await getPieces()).find((p) => p.type === 'thought' && !p.draft);
-const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-const money = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`);
-const hoods = Object.entries(denver.neighborhoods).sort(([, a], [, b]) => b.median - a.median);
 const day = (iso: string) => formatDate(new Date(iso));
 ---
 <Base bleed home description={LAB.short}>
@@ -34,18 +31,18 @@ const day = (iso: string) => formatDate(new Date(iso));
   <section class="tiles" aria-labelledby="work">
     <h2 id="work" class="visually-hidden">The work</h2>
     <article class="tile tile-7 t-bridges" style="--tone: var(--color-p-bridges)">
-      <div class="tile-words"><h3><a href="/bridges">Bridge Appreciation Society</a></h3><p>{STORIES['bridge-society'].question} Three a day, judged by a troll named Timmy.</p><MeetingNumber /></div>
+      <div class="tile-words"><h3><a href="/bridges">Bridge Appreciation Society</a></h3><p>{STORIES['bridge-society'].question} Three new ones a day, judged by a troll named Timmy.</p><MeetingNumber /></div>
       <Arches count={3} at={1} />
     </article>
     {chart && (
       <article class="tile tile-5 t-dork" style="--tone: var(--color-p-dork)">
-        <div class="tile-words"><h3><a href={dork.href}>DorkGraphs</a></h3><p>This week: {chart.title.replace(/\.?$/, '.')}</p><p class="tile-small">Issue {dork.number}, {dork.slides.length} charts</p></div>
+        <div class="tile-words"><h3><a href={dork.href}>DorkGraphs</a></h3><p>This week: {chart.title.replace(/\.?$/, '.')}</p><p class="tile-small">Issue {dork.number}, {dork.slides.length} charts. A new one every Sunday.</p></div>
         <div class="tile-chart" set:html={chart.narrow.replace('dg-svg dg-narrow', 'dg-svg')} />
       </article>
     )}
     <article class="tile tile-12 t-denver" style="--tone: var(--color-p-denver)">
-      <div class="tile-words"><h3><a href="/denver">Denver Neighborhood Sales</a></h3><p>The middle price over the last 12 months, for homes with at least 3 bedrooms and 2 baths. Pick a neighborhood to see its sales.</p><p class="tile-small">{denver.sales.toLocaleString('en-US')} sales since 2015, through {day(denver.latest)}.</p></div>
-      <ul class="hoods">{hoods.map(([name, h]) => <li><a href={`/denver#n=${slug(name)}`}><span>{name}</span><span>{money(h.median)}</span></a></li>)}</ul>
+      <div class="tile-words"><h3><a href="/denver">Denver Neighborhood Sales</a></h3><div><p>Each dot is a home that sold in the last 12 months, with at least 3 bedrooms and 2 baths. White is the middle price. Pick a neighborhood to see its sales.</p><p class="tile-small">New sales every Monday. Recorded through {day(denver.latest)}.</p></div></div>
+      <SaleStrips />
     </article>
     <article class="tile tile-12 t-money" style="--tone: var(--color-p-money)">
       <div class="tile-words"><h3><a href="/ai-money-report">AI Money Report</a></h3><p>{STORIES['ai-money-report'].what}</p><p class="tile-small">{report ? `Issue ${report.data.number}, ${formatDate(report.data.date)}` : 'The first issue comes out January 11, 2027.'}</p></div>
@@ -53,21 +50,10 @@ const day = (iso: string) => formatDate(new Date(iso));
     </article>
   </section>
 
-  <section class="when" aria-labelledby="when">
-    <h2 id="when">What comes out, and when</h2>
-    <ul>
-      <li><strong>Every day</strong><span>Three new bridges</span><a href="/bridges">Today&rsquo;s game</a></li>
-      <li><strong>Every Monday</strong><span>New Denver home sales</span><a href="/denver">See the latest</a></li>
-      <li><strong>Every Sunday</strong><span>A new issue of DorkGraphs</span>{dork ? <a href={dork.href}>Issue {dork.number}</a> : <a href="/dorkgraphs">DorkGraphs</a>}</li>
-      <li><strong>Every other week</strong><span>The AI Money Report, from January 11</span><a href="/ai-money-report">What it covers</a></li>
-      {thought && <li><strong>Now and then</strong><span>Something I wrote</span><a href={thought.href}>{thought.title}</a></li>}
-    </ul>
-  </section>
-
   <section class="mine" aria-labelledby="mine">
     <div class="mine-top"><h2 id="mine">{PERSONAL.title}</h2><p>{PERSONAL.text}</p></div>
-    <ul class="mine-grid">{TOOLS.map((t) => <li><a href={`/tools#${t.id}`}><h3>{t.name}</h3><p>{t.short}</p></a><ToolSample id={t.id} bare /></li>)}</ul>
-    <p class="mine-note">The data in these pictures is made up.</p>
+    <a class="mine-first" href={`/tools#${TOOLS[0].id}`}><ToolSample id={TOOLS[0].id} bare /><span><strong>{TOOLS[0].name}</strong>{TOOLS[0].short} These trips are made up.</span></a>
+    <ul class="mine-list">{TOOLS.slice(1).map((t) => <li><a href={`/tools#${t.id}`}><strong>{t.name}</strong><span>{t.short}</span></a></li>)}</ul>
   </section>
 
   <section class="soon" aria-labelledby="soon">

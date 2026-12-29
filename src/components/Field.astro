@@ -16,7 +16,7 @@ const { form, ink = '#0B0C0E', accent = form === 'congress' ? '#0B0C0E' : '#FFFF
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       const canvas = this.querySelector('canvas')!, still = this.querySelector<HTMLImageElement>('.field-still')!, d = this.dataset;
       try {
-        const f: any = await field(canvas, { forms: [{ ...FORMS[d.form!], ...FORMS[d.form!].head, ...(d.center !== undefined && { off: [0, 0] }), labels: undefined }], ink: d.ink, accent: d.accent });
+        const f: any = await field(canvas, { forms: [{ ...FORMS[d.form!], ...FORMS[d.form!].head, ...(d.center !== undefined && { off: [0, 0] }), labels: undefined }], ink: d.ink, accent: d.accent, narrow: 66 });
         if (!f) return;
         still.hidden = true;
         canvas.addEventListener('field-lost', () => { still.hidden = false; canvas.hidden = true; });

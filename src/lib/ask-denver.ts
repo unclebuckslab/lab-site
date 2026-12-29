@@ -4,7 +4,7 @@
 export type Raw = { meta: { neighborhoods: { name: string }[]; latest_recorded: string }; sales: any[][] };
 // date, nbhd, price, sqft, year_built, lot, zone, address, recorded, beds, baths
 const D = 0, NB = 1, PRICE = 2, SQFT = 3, BUILT = 4, ADDR = 7, BEDS = 9, BATHS = 10;
-export type Query = { hoods: number[]; beds?: [number, number]; baths?: number; min?: number; max?: number; sqft?: [number, number]; from?: string; to?: string; built?: [number, number]; sort: 'recent' | 'high' | 'low' | 'big' };
+export type Query = { hoods: number[]; beds?: [number, number]; baths?: number; min?: number; max?: number; sqft?: [number, number]; from?: string; to?: string; built?: [number, number]; address?: string; sort: 'recent' | 'high' | 'low' | 'big' };
 
 const ALIAS: Record<string, string[]> = {
   'Washington Park': ['wash park', 'washington park'], 'Washington Park West': ['wash park west', 'west wash park', 'washington park west', 'west washington park'],
@@ -18,6 +18,10 @@ export function parse(text: string, data: Raw): { q: Query; said: string[]; left
   let t = ` ${norm(text)} `;
   const year = Number(data.meta.latest_recorded.slice(0, 4)), said: string[] = [], q: Query = { hoods: [], sort: 'recent' };
   const take = (re: RegExp, fn: (m: RegExpMatchArray) => void) => { const m = t.match(re); if (m) { fn(m); t = t.replace(m[0], ' '); } return !!m; };
+
+  // A street address on its own looks up that home.
+  const street = norm(text).replace(/[?.,!]/g, '').replace(/\b(north|south|east|west)\b/g, (w) => w[0]).match(/\b\d{2,5} (?:[nsew] )?[a-z0-9 ]+? (?:st|street|ave|avenue|ct|court|pl|place|dr|drive|way|blvd|ln|lane|pkwy|cir|ter)\b/);
+  if (street) { q.address = street[0].replace(/ street$/, ' st').replace(/ avenue$/, ' ave').replace(/ court$/, ' ct').replace(/ place$/, ' pl').replace(/ drive$/, ' dr'); return { q, said: [q.address.toUpperCase()], left: '' }; }
 
   // Longest names first, so "Wash Park West" is not read as "Wash Park".
   const names = data.meta.neighborhoods.flatMap((n, i) => [...new Set([norm(n.name), ...(ALIAS[n.name] ?? [])])].map((a) => ({ a: norm(a), i }))).sort((x, y) => y.a.length - x.a.length);
@@ -55,21 +59,29 @@ export function parse(text: string, data: Raw): { q: Query; said: string[]; left
   return { q, said, left };
 }
 
-export type Answer = { count: number; median: number; low: number; high: number; first: string; last: string; byYear: { year: number; count: number; median: number }[]; rows: { date: string; address: string; hood: string; price: number; beds: number; baths: number; sqft: number }[] };
+export type Answer = { count: number; median: number; low: number; high: number; first: string; last: string; since?: string; byYear: { year: number; count: number; median: number }[]; rows: { date: string; address: string; hood: string; price: number; beds: number; baths: number; sqft: number }[] };
 const mid = (v: number[]) => (v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2);
 
 export function run(q: Query, data: Raw, limit = 8): Answer | null {
-  const hit = data.sales.filter((s) =>
+  const all = data.sales.filter((s) =>
+    (!q.address || norm(String(s[ADDR])).includes(q.address)) &&
     (!q.hoods.length || q.hoods.includes(s[NB])) && (!q.beds || (s[BEDS] >= q.beds[0] && s[BEDS] <= q.beds[1])) && (!q.baths || s[BATHS] >= q.baths) &&
     (q.min === undefined || s[PRICE] >= q.min) && (q.max === undefined || s[PRICE] <= q.max) && (!q.sqft || (s[SQFT] >= q.sqft[0] && s[SQFT] <= q.sqft[1])) &&
     (!q.built || (s[BUILT] >= q.built[0] && s[BUILT] <= q.built[1])) && (!q.from || s[D] >= q.from) && (!q.to || s[D] < q.to));
-  if (!hit.length) return null;
+  if (!all.length) return null;
+  // Prices have moved a lot since 2015. With no dates asked for, the headline is the last 12 months, and the years sit under it.
+  let hit = all, since: string | undefined;
+  if (!q.from && !q.to && !q.address) {
+    const d = new Date(data.meta.latest_recorded); d.setUTCFullYear(d.getUTCFullYear() - 1);
+    const from = d.toISOString().slice(0, 10), recent = all.filter((s) => s[D] >= from);
+    if (recent.length) { hit = recent; since = 'in the last 12 months'; } else since = 'since 2015';
+  }
   const prices = hit.map((s) => s[PRICE]).sort((a, b) => a - b), years = new Map<number, number[]>();
-  for (const s of hit) { const y = Number(s[D].slice(0, 4)); years.set(y, [...(years.get(y) ?? []), s[PRICE]]); }
+  for (const s of all) { const y = Number(s[D].slice(0, 4)); years.set(y, [...(years.get(y) ?? []), s[PRICE]]); }
   const key = { recent: (s: any[]) => -Date.parse(s[D]), high: (s: any[]) => -s[PRICE], low: (s: any[]) => s[PRICE], big: (s: any[]) => -s[SQFT] }[q.sort];
   const dates = hit.map((s) => s[D]).sort();
   return {
-    count: hit.length, median: Math.round(mid(prices)), low: prices[0], high: prices[prices.length - 1], first: dates[0], last: dates[dates.length - 1],
+    since, count: hit.length, median: Math.round(mid(prices)), low: prices[0], high: prices[prices.length - 1], first: dates[0], last: dates[dates.length - 1],
     byYear: [...years].sort(([a], [b]) => a - b).map(([year, v]) => ({ year, count: v.length, median: Math.round(mid(v.sort((a, b) => a - b))) })),
     rows: [...hit].sort((a, b) => key(a) - key(b)).slice(0, limit).map((s) => ({ date: s[D], address: s[ADDR], hood: data.meta.neighborhoods[s[NB]].name, price: s[PRICE], beds: s[BEDS], baths: s[BATHS], sqft: s[SQFT] })),
   };

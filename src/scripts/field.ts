@@ -35,7 +35,7 @@ precision mediump float; in vec4 v; out vec4 o; void main(){ o=vec4(v.rgb*v.a,v.
 const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)for(let i=0;i<4;i++)o[c*4+r]+=a[i*4+r]*b[c*4+i];return o};
 const rot=(ax,ay,s,ty,tz)=>{const cx=Math.cos(ax),sx=Math.sin(ax),cy=Math.cos(ay),sy=Math.sin(ay);
   return new Float32Array([cy*s,sx*sy*s,-cx*sy*s,0, 0,cx*s,sx*s,0, sy*s,-sx*cy*s,cx*cy*s,0, 0,ty,-tz,1])};
-export async function field(canvas,{forms,ink='#0B0C0E',accent='#FFFFFF',reduced,onframe,start}){
+export async function field(canvas,{forms,ink='#0B0C0E',accent='#FFFFFF',narrow,reduced,onframe,start}){
   const gl=canvas.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true}); if(!gl) return null;
   const stride=N*8,bufs=forms.map(()=>null);
   const load=i=>bufs[i]??=forms[i].make?Promise.resolve(forms[i].make(N)):fetch(forms[i].src).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()});
@@ -50,15 +50,15 @@ export async function field(canvas,{forms,ink='#0B0C0E',accent='#FFFFFF',reduced
     va.forEach((a,n)=>{gl.bindVertexArray(a);for(const [l,i] of [[0,from],[1,to]]){gl.bindBuffer(gl.ARRAY_BUFFER,pb[i]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.SHORT,true,0,0);gl.vertexAttribDivisor(l,n)}
       gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,0,0);gl.vertexAttribDivisor(2,n)})};
   bind();gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
-  const small=()=>canvas.clientWidth<700;
-  const M=f=>rot(f.tilt+my*.1,(f.spin?ang*f.spin:Math.sin(ang*.6)*(f.sway??.12))+(f.yaw||0)+mx*.25+drag,small()?(f.small||f.scale*.6):f.scale,small()?(f.sy??f.y??0):(f.y||0),3.2);
+  const mq=matchMedia(`(max-width: ${narrow??52}rem)`),small=()=>mq.matches;
+  const M=f=>rot(f.tilt+my*.1,(f.spin?ang*f.spin:Math.sin(ang*.6)*(f.sway??.12))+(f.yaw||0)+mx*.25+drag,small()?(f.small||f.scale*.6):f.scale*Math.min(1,W/H/1.4),small()?(f.sy??f.y??0):(f.y||0),3.2);
   let P,W=0,H=0,D=1,off=[0,0];
   const fit=()=>{D=Math.min(devicePixelRatio||1,2);const r=canvas.getBoundingClientRect();W=r.width;H=r.height;canvas.width=W*D;canvas.height=H*D;gl.viewport(0,0,canvas.width,canvas.height);
     const f=2.4,as=W/H;P=new Float32Array([f/as,0,0,0,0,f,0,0,0,0,-1.02,-1,0,0,-.2,0])};
   const col=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
   const offs=()=>{const g=f=>small()?(f.soff||[0,0]):(f.off||[0,0]);const a=g(forms[from]),b=g(forms[to]),e=t*t*(3-2*t);return [a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]};
   const draw=()=>{gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);off=offs();const A=M(forms[from]),B=M(forms[to]);
-    for(const [n,g] of [[1,lines],[0,dots]]){if(n&&!forms[from].stem&&!forms[to].stem)continue;gl.useProgram(g.pr);const u=g.U;gl.uniform1f(u.t,t);gl.uniform1f(u.dpr,D);gl.uniform1f(u.px,(forms[to].px||1)*(small()?.62:Math.min(1.5,W/1440))*1.7);gl.uniformMatrix4fv(u.p,false,P);gl.uniformMatrix4fv(u.ma,false,A);gl.uniformMatrix4fv(u.mb,false,B);gl.uniform2f(u.off,...off);gl.uniform3fv(u.ink,col(ink));gl.uniform3fv(u.hot_,col(accent));gl.uniform1f(u.cull_a,forms[from].globe?1:0);gl.uniform1f(u.cull_b,forms[to].globe?1:0);gl.uniform1f(u.stem_a,forms[from].stem||0);gl.uniform1f(u.stem_b,forms[to].stem||0);
+    for(const [n,g] of [[1,lines],[0,dots]]){if(n&&!forms[from].stem&&!forms[to].stem)continue;gl.useProgram(g.pr);const u=g.U;gl.uniform1f(u.t,t);gl.uniform1f(u.dpr,D);gl.uniform1f(u.px,(forms[to].px||1)*(small()?.62:Math.max(.8,Math.min(1.5,W/1440)))*1.7);gl.uniformMatrix4fv(u.p,false,P);gl.uniformMatrix4fv(u.ma,false,A);gl.uniformMatrix4fv(u.mb,false,B);gl.uniform2f(u.off,...off);gl.uniform3fv(u.ink,col(ink));gl.uniform3fv(u.hot_,col(accent));gl.uniform1f(u.cull_a,forms[from].globe?1:0);gl.uniform1f(u.cull_b,forms[to].globe?1:0);gl.uniform1f(u.stem_a,forms[from].stem||0);gl.uniform1f(u.stem_b,forms[to].stem||0);
       gl.bindVertexArray(va[n]);if(n)gl.drawArraysInstanced(gl.LINES,0,2,N);else for(const k of [0,1]){gl.uniform1f(u.pass_,k);gl.drawArrays(gl.POINTS,0,N)}}
     if(onframe&&api)onframe(api)};
   let api;let last=0;const loop=n=>{const dt=Math.min(.05,(n-last)/1000);last=n;if(vis&&!document.hidden&&(!paused||t<1)){if(!paused)ang+=dt*.25;drag+=vel*dt;vel*=.94;mx+=(tx-mx)*.06;my+=(ty-my)*.06;if(t<1)t=Math.min(1,t+dt/2);draw()}requestAnimationFrame(loop)};

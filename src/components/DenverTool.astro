@@ -15,6 +15,9 @@ const TOOL = '/denver/tool/';
 </denver-tool>
 
 <script>
+  import look from '../styles/denver-frame.css?raw';
+  import mona from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
+
   class DenverTool extends HTMLElement {
     frame: HTMLIFrameElement | null = null;
     status!: HTMLElement;
@@ -31,6 +34,8 @@ const TOOL = '/denver/tool/';
         }),
       );
       if (!this.frame) return;
+      // Hidden until the lab's styles are on, with a way out if the frame never reports in.
+      if (!this.ready()) { this.dataset.dressing = ''; setTimeout(() => this.removeAttribute('data-dressing'), 6000); }
       this.watch();
       // A link such as /denver#n=washington-park or /denver#map opens that view.
       const hash = location.hash.slice(1);
@@ -44,6 +49,7 @@ const TOOL = '/denver/tool/';
     open(view: string, hash = '') {
       this.status.textContent = 'Loading';
       const url = this.dataset.src! + view + hash;
+      if (view) this.dataset.dressing = '';
       this.frame!.contentWindow!.location.replace(url);
       this.mark(view);
     }
@@ -55,6 +61,16 @@ const TOOL = '/denver/tool/';
 
     watch() { this.frame!.addEventListener('load', () => this.loaded()); }
 
+    /** Puts the lab's look on the tool: same file, served from this address, so the styles can be added here. */
+    dress(doc: Document) {
+      if (doc.getElementById('lab-look')) return;
+      doc.documentElement.dataset.theme = 'light';
+      const face = `@font-face{font-family:'Mona Sans Variable';src:url(${mona}) format('woff2');font-weight:200 900;font-stretch:75% 125%}`;
+      doc.head.append(Object.assign(doc.createElement('style'), { id: 'lab-look', textContent: face + look }));
+      doc.defaultView!.dispatchEvent(new Event('resize'));
+      this.removeAttribute('data-dressing');
+    }
+
     loaded() {
       const win = this.frame!.contentWindow!, doc = win.document;
       if (win.location.href === 'about:blank') return;
@@ -62,8 +78,7 @@ const TOOL = '/denver/tool/';
       const map = win.location.pathname.endsWith('map.html');
       this.mark(map ? 'map.html' : '');
       if (location.pathname.replace(/\/$/, '') === '/denver') history.replaceState(null, '', map ? '#map' : win.location.hash || location.pathname);
-      // The page around the frame already carries the tool's name and the link to the map.
-      if (!map) doc.head.append(Object.assign(doc.createElement('style'), { textContent: 'header h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wrap{padding-top:16px;padding-bottom:28px}.filters{margin-top:12px}' }));
+      this.dress(doc);
       this.sizer?.disconnect();
       if (map) { this.frame!.style.height = ''; return; }
       const fit = () => { this.frame!.style.height = `${Math.ceil(doc.body.getBoundingClientRect().height)}px`; };

@@ -11,7 +11,7 @@ const [latest, ...past] = await getIssues();
 const project = getProjects().find((p) => p.id === 'ai-money-report')!;
 ---
 <Base bleed tone="money" title="AI Money Report" description={project.summary} image="/og/ai-money-report.png" imageAlt="AI Money Report" project="ai-money-report">
-  <ProjectHead title="AI Money Report" line={STORIES['ai-money-report'].what} note={latest && !latest.data.draft ? undefined : 'The first issue comes out January 11, 2027.'}>
+  <ProjectHead quiet title="AI Money Report" line={STORIES['ai-money-report'].what} note={latest && !latest.data.draft ? undefined : 'The first issue comes out January 11, 2027.'}>
     {latest && <a class="button" href={`/ai-money-report/${latest.id}`}>Read {latest.data.draft ? 'the sample' : `issue ${latest.data.number}`}</a>}
     <p class="p-ask" slot="art">Who wins, and who pays?</p>
   </ProjectHead>

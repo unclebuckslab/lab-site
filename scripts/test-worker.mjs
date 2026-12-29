@@ -58,6 +58,11 @@ await t('denver tool passes a not-modified answer through', async () => {
   const f = upstream(304); const r = await denver(tool('data.json', { headers: { 'If-None-Match': '"1"' } }), {}, f);
   assert.equal(r.status, 304); assert.equal(f.calls[0].init.headers['If-None-Match'], '"1"');
 });
+await t('denver tool pages are told to use the light look, and their ETag says so', async () => {
+  const f = async () => new Response('<!doctype html><html><head><title>x</title></head></html>', { status: 200, headers: { 'Content-Type': 'text/html', ETag: '"9"' } });
+  const r = await denver(tool('map.html'), {}, f); assert.match(await r.text(), /<head><script>.*theme='light'/); assert.equal(r.headers.get('ETag'), '"9-light"');
+  const g = upstream(304); await denver(tool('map.html', { headers: { 'If-None-Match': '"9-light"' } }), {}, g); assert.equal(g.calls[0].init.headers['If-None-Match'], '"9"');
+});
 await t('denver tool serves only its own files', async () => {
   for (const p of ['secret.txt', 'js/a/b.js', 'js/%2e%2e/x.js', '//evil.example/x.js']) { const f = upstream(); assert.equal((await denver(tool(p), {}, f)).status, 404); assert.equal(f.calls.length, 0); }
   assert.equal((await denver(tool('', { method: 'POST' }), {}, upstream())).status, 405);

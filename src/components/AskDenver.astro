@@ -7,11 +7,12 @@ const examples = ['3 bedrooms in Wash Park under $1.5 million since 2023', 'Most
   <div class="wrap">
     <h2 id="ask-h">Ask it something</h2>
     <form role="search" aria-labelledby="ask-h">
-      <label for="ask-q">A neighborhood, a price, bedrooms, a year. Any mix, in your own words.</label>
+      <label for="ask-q">A neighborhood, a price, bedrooms, a year or an address, in your own words.</label>
       <div class="ask-row"><input id="ask-q" name="q" type="text" autocomplete="off" maxlength="200" placeholder={examples[0]} /><button type="submit">Ask</button></div>
     </form>
     <p class="ask-try">Try: {examples.map((e) => <button type="button" data-try>{e}</button>)}</p>
-    <div class="ask-out" aria-live="polite"></div>
+    <div class="ask-out"></div>
+    <p class="visually-hidden" role="status" data-heard></p>
     <noscript><p>This box needs JavaScript. The tool below has the same sales.</p></noscript>
   </div>
 </ask-denver>
@@ -26,23 +27,34 @@ const examples = ['3 bedrooms in Wash Park under $1.5 million since 2023', 'Most
   class AskDenver extends HTMLElement {
     connectedCallback() {
       const form = this.querySelector('form')!, input = this.querySelector('input')!;
-      form.addEventListener('submit', (e) => { e.preventDefault(); if (input.value.trim()) this.answer(input.value); else input.focus(); });
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (input.value.trim()) this.answer(input.value); else { this.querySelector('.ask-out')!.replaceChildren(el('p', 'Type a question first, or pick one above.')); input.focus(); } });
       input.addEventListener('focus', () => load().catch(() => {}), { once: true });
       this.querySelectorAll<HTMLButtonElement>('[data-try]').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent!; this.answer(input.value); }));
       this.offer();
     }
 
+    /** Shows the answer, and reads out only its first lines, not the table. */
     async answer(text: string) {
+      await this.show(text);
+      this.querySelector('[data-heard]')!.textContent = [...this.querySelectorAll('.ask-out > p')].map((p) => [...p.childNodes].map((n) => n.textContent).join(' ')).join(' ');
+    }
+
+    async show(text: string) {
       const out = this.querySelector<HTMLElement>('.ask-out')!;
       out.replaceChildren(el('p', 'Looking through the sales…'));
       let d: Raw;
       try { d = await load(); } catch { out.replaceChildren(el('p', 'The sales didn’t load. Try again in a minute, or use the tool below.')); return; }
       const { q, said, left } = parse(text, d);
       if (!said.length) { out.replaceChildren(el('p', 'I didn’t catch that. Try a neighborhood, a price, a number of bedrooms or a year, like “3 bedrooms in Berkeley under $800k”.')); return; }
+      // Words left over and no neighborhood found: most likely a place outside the 17. Say so, with no number.
+      if (left && !q.hoods.length) { out.replaceChildren(el('p', `I don’t have sales for “${left}”. The neighborhoods are ${d.meta.neighborhoods.map((n) => n.name).join(', ')}.`)); return; }
       const a = run(q, d), heard = el('p', `Reading that as: ${said.join(', ')}.${left ? ` I skipped “${left}”.` : ''}`, 'ask-heard');
       if (!a) { out.replaceChildren(heard, el('p', 'No sales match all of that. Try dropping one part.')); return; }
       const big = el('p', '', 'ask-big');
-      big.append(el('strong', a.count === 1 ? usd(a.median) : short(a.median)), el('span', a.count === 1 ? 'The one home that matches' : `The middle price of ${a.count.toLocaleString('en-US')} sales, from ${short(a.low)} to ${short(a.high)}`));
+      const when = a.since ? ` ${a.since}` : '', n = a.count.toLocaleString('en-US');
+      if (a.count > 1 && q.sort === 'high') big.append(el('strong', short(a.high)), el('span', `The highest of ${n} sales${when}. The middle price was ${short(a.median)}`));
+      else if (a.count > 1 && q.sort === 'low') big.append(el('strong', short(a.low)), el('span', `The lowest of ${n} sales${when}. The middle price was ${short(a.median)}`));
+      else big.append(el('strong', a.count === 1 ? usd(a.median) : short(a.median)), el('span', a.count === 1 ? `The one sale that matches${a.since ? ` ${a.since}` : ''}` : `The middle price of ${a.count.toLocaleString('en-US')} sales${a.since ? ` ${a.since}` : ''}, from ${short(a.low)} to ${short(a.high)}`));
       const bars = el('ol', '', 'ask-bars'), top = Math.max(...a.byYear.map((y) => y.median));
       if (a.byYear.length > 1) a.byYear.forEach((y) => { const li = el('li'), bar = el('i'); bar.style.height = `${Math.max(3, (y.median / top) * 100)}%`; const box = el('span', '', 'bar'); box.append(bar); li.append(el('b', short(y.median)), box, el('span', String(y.year))); li.title = `${y.count} sales`; bars.append(li); });
       const wrap = el('div', '', 'scroll'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Matching sales');

@@ -6,9 +6,9 @@ import { LAB } from '../data/lab';
 import denver from '../data/denver-summary.json';
 import bridges from '../data/bridges-summary.json';
 const picks = [
-  { id: 'denver', color: 'denver', href: '/denver', title: 'Look up a Denver home sale', text: `Each dot is a home that sold since 2015. White ones went for $2 million or more.` },
-  { id: 'bridges', color: 'bridges', href: '/bridges', title: 'Play today’s three bridges', text: `The white dots are the first ${bridges.bridges} bridges, in ${bridges.countries} countries.` },
-  { id: 'dorkgraphs', color: 'dork', href: '/dorkgraphs', title: 'See where pay fell behind prices', text: 'The taller the state, the further it fell. From DorkGraphs.' },
+  { id: 'denver', color: 'denver', href: '/denver', title: 'Look up a Denver home sale', name: 'Denver Neighborhood Sales', text: `Each dot is a home that sold since 2015. White ones went for $2 million or more.` },
+  { id: 'bridges', color: 'bridges', href: '/bridges', title: 'Play today’s three bridges', name: 'Bridge Appreciation Society', text: `The white dots are the first ${bridges.bridges} bridges, in ${bridges.countries} countries.` },
+  { id: 'dorkgraphs', color: 'dork', href: '/dorkgraphs/issue-2', title: 'See where pay fell behind prices', name: 'DorkGraphs', text: 'The taller the state, the further it fell.' },
 ];
 ---
 <lab-hero class="hero" data-form="denver" style="--tone: var(--color-p-denver)">
@@ -20,11 +20,11 @@ const picks = [
   </div>
   <h1><span>Uncle Buck&rsquo;s</span> <span>Laboratory</span></h1>
   <slot name="nav" />
-  <p class="hero-line">{LAB.line}</p>
+  <p class="hero-line" id="start" tabindex="-1">{LAB.line}</p>
   <button type="button" class="field-pause" aria-pressed="false" hidden>Pause</button>
   <ul class="picks">
     {picks.map((p, i) => (
-      <li><a href={p.href} data-pick={p.id} data-tone={`var(--color-p-${p.color})`} data-on={i === 0 ? '' : undefined}><strong>{p.title}</strong><span>{p.text}</span></a></li>
+      <li><a href={p.href} data-pick={p.id} data-tone={`var(--color-p-${p.color})`} data-on={i === 0 ? '' : undefined}><strong>{p.title}</strong><span class="pick-name">{p.name}</span><span class="pick-text">{p.text}</span></a></li>
     ))}
   </ul>
 </lab-hero>

@@ -27,10 +27,14 @@ out('denver',P,h,z); print('clusters',{n['name']:n['cluster'] for n in D['meta']
 G=json.load(open('/home/claude/crossings/site/public/data/countries-110m.geojson'))
 from PIL import Image,ImageDraw
 W,Hh=2880,1440; im=Image.new('L',(W,Hh)); dr=ImageDraw.Draw(im)
+def ring(r):
+    # Russia and Fiji cross the date line: unwrap those rings and draw them once on each side of the map
+    lon=[c[0] for c in r]; wrap=max(abs(a-b) for a,b in zip(lon,lon[1:]))>180
+    for shift in ((0,-360) if wrap else (0,)): dr.polygon([(((c[0]+(360 if wrap and c[0]<0 else 0))+shift+180)/360*W,(90-c[1])/180*Hh) for c in r],fill=255)
 for f in G['features']:
     g=f['geometry']
     if not g: continue
-    for poly in ([g['coordinates']] if g['type']=='Polygon' else g['coordinates']): dr.polygon([((c[0]+180)/360*W,(90-c[1])/180*Hh) for c in poly[0]],fill=255)
+    for poly in ([g['coordinates']] if g['type']=='Polygon' else g['coordinates']): ring(poly[0])
 L=np.array(im)>0
 land=lambda lon,lat:L[min(Hh-1,int((90-lat)/180*Hh)),min(W-1,int((lon+180)/360*W))]
 B=[]
@@ -100,9 +104,19 @@ yr=D['meta']['latest_recorded'][:4]
 med={}; end=max(x[0] for x in D['sales'])[:7]; y0,m0=map(int,end.split('-')); start=f"{y0 if m0==12 else y0-1}-{1 if m0==12 else m0+1:02d}"
 for i,n in enumerate(hoods):
     v=sorted(x[2] for x in D['sales'] if x[1]==i and x[0][:7]>=start and (x[9] or 0)>=3 and (x[10] or 0)>=2); a=sorted(x[2] for x in D['sales'] if x[1]==i and x[0][:4]=='2015'); q=lambda v:v[len(v)//2] if len(v)%2 else (v[len(v)//2-1]+v[len(v)//2])/2
-    med[n]={'sales':len(v),'median':round(q(v)),'median2015':round(q(a)),'all':sum(1 for x in D['sales'] if x[1]==i)}
-json.dump({'year':int(yr),'built':D['meta']['built'][:10],'latest':max(x[0] for x in D['sales']),'sales':len(D['sales']),'homes':len({x[12] for x in D['sales']}),'neighborhoods':med},open('/home/claude/lab-site/src/data/denver-summary.json','w'),indent=1)
+    med[n]={'strip':[round(x/1000) for x in v],'sales':len(v),'median':round(q(v)),'median2015':round(q(a)),'all':sum(1 for x in D['sales'] if x[1]==i)}
+json.dump({'year':int(yr),'built':D['meta']['built'][:10],'latest':D['meta']['latest_recorded'][:10],'sales':len(D['sales']),'homes':len({x[12] for x in D['sales']}),'neighborhoods':med},open('/home/claude/lab-site/src/data/denver-summary.json','w'),indent=1)
 json.dump({'day':DAY-1,'bridges':len(B),'countries':len({b['countryCode'] for b in B}),'library':299},open('/home/claude/lab-site/src/data/bridges-summary.json','w'))
 # hover facts, no addresses: neighborhood, price in thousands, year
 json.dump({'hoods':hoods,'homes':[m if m else 0 for m in [meta[i] for i in perm]]},open(O+'/denver-homes.json','w'),separators=(',',':'))
 print(json.dumps(med)[:900]); os.system(f'ls -la {O} | tail -9')
+
+# the world in dots, in src/data/world.json's own frame, for the Flight Atlas picture (its trips are made up)
+d=''; row=0; la=82.
+while la>-56:
+    lo=-180+(1.35 if row%2 else 0)
+    while lo<180:
+        if land(lo,la): d+=f"M{(lo+180)/360*1000:.0f} {(83-la)/139*440:.0f}h0"
+        lo+=2.7
+    la-=2.35; row+=1
+json.dump({'width':1000,'height':440,'d':d},open('/home/claude/lab-site/src/data/dot-world.json','w'))

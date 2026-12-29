@@ -86,7 +86,7 @@ const jsonLd = article
     <meta name="robots" content="noindex" />
   </head>
   <body style={tone && `--tone: var(--color-p-${tone})`} class:list={[tone && 'toned']}>
-    <a class="skip" href="#main">Skip to content</a>
+    <a class="skip" href={home ? '#start' : '#main'}>Skip to content</a>
     {!home && (
       <header class="site-header"><a class="brand" href="/"><Logo />Uncle Buck&rsquo;s Laboratory</a><Nav path={path} /></header>
     )}
@@ -99,7 +99,7 @@ const jsonLd = article
         <li><a href="/work">Work</a></li><li><a href="/tools">Tools</a></li><li><a href="/writing">Writing</a></li><li><a href="/about">About me</a></li>
         <li><a href="/standards">Standards</a></li><li><a href="/rss.xml">RSS</a></li><li><a href="/legal/privacy">Privacy</a></li><li><a href="/legal/disclosures">Disclosures</a></li><li><a href="/licenses">Font licenses</a></li>
       </ul></nav>
-      <p>{year} Uncle Buck&rsquo;s Laboratory. Made with Claude, by someone who isn&rsquo;t an engineer.</p>
+      <p>{year} Uncle Buck&rsquo;s Laboratory. Made with Claude.</p>
     </footer>
   </body>
 </html>

@@ -74,6 +74,8 @@ const DENVER = 'https://unclebuck20.github.io/denver-dashboard/';
 // Only the files the tool is made of. Anything else is a 404.
 const DENVER_FILES = /^(index\.html|map\.html|data\.json|neighborhoods\.geojson|js\/[\w.-]+\.js|vendor\/[\w.-]+\.(js|css|txt))$/;
 
+const LIGHT = "<script>document.documentElement.dataset.theme='light';(m=>{window.matchMedia=q=>m.call(window,/scheme:\\s*dark/.test(q)?'not all':q)})(window.matchMedia)</script>";
+
 export async function denver(request, env = {}, fetchImpl = fetch) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   const file = new URL(request.url).pathname.slice('/denver/tool/'.length) || 'index.html';
@@ -81,7 +83,7 @@ export async function denver(request, env = {}, fetchImpl = fetch) {
 
   const headers = {};
   const etag = request.headers.get('If-None-Match');
-  if (etag) headers['If-None-Match'] = etag;
+  if (etag) headers['If-None-Match'] = etag.replace('-light"', '"');
   let res;
   try {
     res = await fetchImpl((env.DENVER_ORIGIN ?? DENVER) + file, { headers, cf: { cacheEverything: true, cacheTtl: 900 } });
@@ -94,7 +96,12 @@ export async function denver(request, env = {}, fetchImpl = fetch) {
   }
   const out = new Headers({ 'Cache-Control': 'public, max-age=900', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex', 'Content-Security-Policy': "frame-ancestors 'self'" });
   for (const h of ['Content-Type', 'ETag', 'Last-Modified']) if (res.headers.get(h)) out.set(h, res.headers.get(h));
-  return new Response(request.method === 'HEAD' || res.status === 304 ? null : res.body, { status: res.status, headers: out });
+  const empty = request.method === 'HEAD' || res.status === 304;
+  // The site has one light look, so the tool is told the visitor prefers light, before its own code runs.
+  // Its pages change here, so their ETag has to as well.
+  if (/\.html$/.test(file) && out.get('ETag')) out.set('ETag', out.get('ETag').replace(/"$/, '-light"'));
+  const body = empty ? null : /\.html$/.test(file) ? (await res.text()).replace(/<head>/i, `<head>${LIGHT}`) : res.body;
+  return new Response(body, { status: res.status, headers: out });
 }
 
 export default {

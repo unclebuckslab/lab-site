@@ -25,7 +25,7 @@ const answers = [['in', "I'm in"], ['maybe', 'Maybe'], ['cant', "Can't"]];
     </form>
     <div class="pick-result" role="status">
       <p class="pick-headline" data-headline>Beach house it is.</p>
-      <p data-line>It works for all 6 of you, and 3 of you loved it.</p>
+      <p data-line>It works for all 6 of you, and 3 of you are in.</p>
     </div>
     <details class="dg-more pick-how"><summary>How we pick</summary>
       <p>We go with the trip the fewest people can&rsquo;t make. If two are level, the one the most people are in for. If it&rsquo;s still level, the planner chooses between them. No answer counts as Maybe.</p>
@@ -52,7 +52,7 @@ const answers = [['in', "I'm in"], ['maybe', 'Maybe'], ['cant', "Can't"]];
         this.querySelector('[data-headline]')!.textContent = top.length > 1 ? "It's a tie." : `${win.name} it is.`;
         this.querySelector('[data-line]')!.textContent = top.length > 1
           ? `${top.map((t) => t.name).join(' and ')} are level, so the planner chooses between them.`
-          : `It works for ${works === 6 ? 'all 6' : works} of you, and ${win.in} of you loved it.`;
+          : `It works for ${works === 6 ? 'all 6' : works} of you, and ${win.in} of you ${win.in === 1 ? 'is' : 'are'} in.`;
       };
       form.addEventListener('change', update);
       update();
