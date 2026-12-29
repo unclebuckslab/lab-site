@@ -1,0 +1,14 @@
+---
+import '../styles/fonts-dork';
+import Base from '../layouts/Base.astro';
+import PieceList from '../components/PieceList.astro';
+import { getPieces } from '../lib/pieces';
+const pieces = await getPieces();
+---
+<Base bleed title="Writing" description="Everything the lab has published, newest first: essays, DorkGraphs issues, reports and notes from the notebook.">
+  <h1 class="page-title">Writing</h1>
+  <div class="wrap writing">
+    <p class="lede">Everything I&rsquo;ve put out, newest first. <a href="/rss.xml">RSS</a></p>
+    {pieces.length ? <PieceList pieces={pieces} label="Everything published" /> : <p>Nothing published yet.</p>}
+  </div>
+</Base>

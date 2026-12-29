@@ -1,0 +1,16 @@
+---
+// An issue of DorkGraphs as a cover: its number and date, the lead chart whole, and what else is inside.
+import type { Issue } from '../lib/dork-issues';
+import { slashDate } from '../lib/dork-issues';
+import { toChart } from '../lib/charts';
+interface Props { issue: Issue; heading?: 'h2' | 'h3' | 'p' }
+const { issue, heading: H = 'h2' } = Astro.props;
+const [lead, ...rest] = issue.slides;
+const chart = toChart(lead, { href: issue.href, date: issue.date });
+---
+<a class="cover" href={issue.href}>
+  <p class="cover-top" style="margin:0"><span>Issue {issue.number}</span><span>{slashDate(issue.iso)}</span></p>
+  <H class="cover-title">{lead.title}</H>
+  <div set:html={chart.narrow.replace('dg-svg dg-narrow', 'dg-svg')} />
+  {rest.length > 0 && <ul class="cover-more">{rest.slice(0, 5).map((s) => <li>{s.title}</li>)}{rest.length > 5 && <li>and {rest.length - 5} more</li>}</ul>}
+</a>

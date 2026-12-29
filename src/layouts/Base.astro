@@ -1,11 +1,11 @@
 ---
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/ibm-plex-sans';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/mona-sans/standard.css';
+import mona from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
 import '../styles/global.css';
 import Signup from '../components/Signup.astro';
-import { getProjects } from '../lib/projects';
+import NextProject from '../components/NextProject.astro';
+import Nav from '../components/Nav.astro';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title?: string;
@@ -16,23 +16,46 @@ interface Props {
   imageAlt?: string;
   /** Extra RSS feeds for this page's section, besides Thoughts. */
   feeds?: { title: string; href: string }[];
+  /** The page draws its own full-width bands, each with a .wrap inside. */
+  bleed?: boolean;
+  /** The home page draws its own header. */
+  home?: boolean;
+  /** Registry id: ends the page with the next projects. */
+  project?: string;
+  /** The project color this page wears (design/lab.tokens.json). */
+  tone?: 'bridges' | 'denver' | 'dork' | 'money' | 'outings' | 'congress' | 'tools';
+  /** For a published piece: tells search engines what it is. */
+  article?: { date: Date; updated?: Date; type?: 'Article' | 'Report' };
 }
 
 const {
   title,
-  description = "Uncle Buck's Laboratory: research, analysis and building in public.",
+  description = "Uncle Buck's Laboratory: a personal research and creative lab, building with AI.",
   showDispatchSignup = true,
   image = '/og/default.png',
   imageAlt = "Uncle Buck's Laboratory",
   feeds = [],
+  bleed = false,
+  home = false,
+  tone,
+  project,
+  article,
 } = Astro.props;
 
 const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
-const projects = getProjects();
-const inProjects = path === '/projects' || path.startsWith('/projects/');
+const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
 const year = new Date().getFullYear();
+const root = new URL('/', Astro.site).href;
+const lab = { '@type': 'Organization', '@id': `${root}#lab`, name: siteName, url: root };
+const jsonLd = article
+  ? {
+      '@context': 'https://schema.org', '@type': article.type ?? 'Article', headline: title, description,
+      datePublished: article.date.toISOString().slice(0, 10),
+      dateModified: (article.updated ?? article.date).toISOString().slice(0, 10),
+      url: new URL(Astro.url.pathname, Astro.site).href, image: new URL(image, Astro.site).href, author: lab, publisher: lab,
+    }
+  : path === '/' ? { '@context': 'https://schema.org', '@graph': [lab, { '@type': 'WebSite', name: siteName, url: root, publisher: { '@id': lab['@id'] } }] } : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -42,10 +65,11 @@ const year = new Date().getFullYear();
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="preload" href={mona} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:image" content={new URL(image, Astro.site)} />
@@ -53,68 +77,29 @@ const year = new Date().getFullYear();
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {jsonLd && <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    <link rel="alternate" type="application/rss+xml" title="Everything · Uncle Buck's Laboratory" href="/rss.xml" />
     <link rel="alternate" type="application/rss+xml" title="Thoughts · Uncle Buck's Laboratory" href="/thoughts/rss.xml" />
     {feeds.map((f) => <link rel="alternate" type="application/rss+xml" title={f.title} href={f.href} />)}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <!-- Not indexed until launch. Remove at launch (milestone L1). -->
     <meta name="robots" content="noindex" />
   </head>
-  <body>
-    <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
-      <div class="wrap">
-        <a class="brand" href="/"><span>Uncle Buck&rsquo;s</span><span>Laboratory</span></a>
-        <nav class="site-nav" aria-label="Main">
-          <ul>
-            <li>
-              <details class="menu" data-menu>
-                <summary class={inProjects ? 'current' : undefined}>Work</summary>
-                <ul class="menu-list">
-                  {projects.map((p) => (
-                    <li><a href={`/projects/${p.id}`} aria-current={path === `/projects/${p.id}` ? 'page' : undefined}>{p.name}</a></li>
-                  ))}
-                  <li class="menu-all"><a href="/projects" aria-current={path === '/projects' ? 'page' : undefined}>All work</a></li>
-                </ul>
-              </details>
-            </li>
-            <li><a href="/thoughts" aria-current={path === '/thoughts' || path.startsWith('/thoughts/') ? 'page' : undefined}>Thoughts</a></li>
-            <li><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About</a></li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main" class="wrap">
-      <slot />
-    </main>
-    {showDispatchSignup && <Signup list="dispatch" />}
-
+  <body style={tone && `--tone: var(--color-p-${tone})`} class:list={[tone && 'toned']}>
+    <a class="skip" href={home ? '#start' : '#main'}>Skip to content</a>
+    {!home && (
+      <header class="site-header"><a class="brand" href="/"><Logo />Uncle Buck&rsquo;s Laboratory</a><Nav path={path} /></header>
+    )}
+    <main id="main" class={bleed ? undefined : 'wrap'}><slot /></main>
+    {project && <NextProject id={project} />}
     <footer class="site-footer">
-      <div class="wrap">
-        <p class="mono">{year} {siteName}. Run by Uncle Buck.</p>
-        <nav aria-label="Legal">
-          <ul>
-            <li><a href="/legal/privacy">Privacy</a></li>
-            <li><a href="/legal/disclosures">Disclosures</a></li>
-            <li><a href="/licenses/Fraunces-OFL.txt">Font licenses</a></li>
-          </ul>
-        </nav>
-      </div>
+      {showDispatchSignup && <Signup />}
+      <a class="foot-name" href="/"><Logo /><span>Uncle Buck&rsquo;s Laboratory</span></a>
+      <nav aria-label="Footer"><ul>
+        <li><a href="/work">Work</a></li><li><a href="/tools">Tools</a></li><li><a href="/writing">Writing</a></li><li><a href="/about">About me</a></li>
+        <li><a href="/standards">Standards</a></li><li><a href="/rss.xml">RSS</a></li><li><a href="/legal/privacy">Privacy</a></li><li><a href="/legal/disclosures">Disclosures</a></li><li><a href="/licenses">Font licenses</a></li>
+      </ul></nav>
+      <p>{year} Uncle Buck&rsquo;s Laboratory. Made with Claude.</p>
     </footer>
-    <script>
-      // The Projects menu works without this; it only closes the menu on Escape or a click elsewhere.
-      const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
-      if (menu) {
-        document.addEventListener('click', (e) => {
-          if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
-        });
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && menu.open) {
-            menu.open = false;
-            menu.querySelector('summary')?.focus();
-          }
-        });
-      }
-    </script>
   </body>
 </html>

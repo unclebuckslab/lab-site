@@ -1,0 +1,7 @@
+---
+interface Props { path: string }
+const { path } = Astro.props;
+const work = /^\/(work|dorkgraphs|ai-money-report|denver|bridges|annual-outings|congress-cards)(\/|$)/.test(path);
+const links = [['/work', 'Work', work], ['/tools', 'Tools', path === '/tools'], ['/writing', 'Writing', /^\/(writing|thoughts|notebook)(\/|$)/.test(path)], ['/about', 'About me', path === '/about']] as const;
+---
+<nav class="nav" aria-label="Main"><ul>{links.map(([href, text, on]) => <li><a href={href} aria-current={path === href ? 'page' : on ? 'true' : undefined}>{text}</a></li>)}</ul></nav>

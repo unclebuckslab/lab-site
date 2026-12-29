@@ -1,0 +1,24 @@
+---
+// Every sale of the last 12 months in each neighborhood, one dot each, along one price scale. The numbers are the
+// ones the tool opens on (scripts/field/build.py). Dots are zero-length strokes, so they stay round at any width.
+import denver from '../data/denver-summary.json';
+const every = Object.values(denver.neighborhoods).flatMap((h) => h.strip), LO = Math.min(...every) * 0.97, HI = Math.max(...every) * 1.03, x = (k: number) => (Math.log(Math.min(HI, Math.max(LO, k)) / LO) / Math.log(HI / LO)) * 1000;
+const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const money = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`);
+const rows = Object.entries(denver.neighborhoods).sort(([, a], [, b]) => b.median - a.median);
+const dots = (v: number[]) => v.map((k, i) => `M${x(k).toFixed(0)} ${[14, 7, 21, 11, 18][i % 5]}h0`).join('');
+const ticks: [number, string][] = [[500, '$500K'], [1000, '$1M'], [2000, '$2M'], [4000, '$4M']];
+---
+<div class="strips">
+  <p class="strip-scale" aria-hidden="true"><span></span><span class="strip-ticks">{ticks.map(([k, t]) => <b style={`left:${x(k) / 10}%`}>{t}</b>)}</span><span>Middle price</span></p>
+  <ul>
+    {rows.map(([name, h]) => (
+      <li><a href={`/denver#n=${slug(name)}`}>
+        <span>{name}</span>
+        <svg viewBox="0 0 1000 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path class="s-all" d={dots(h.strip)} /><path class="s-mid" d={`M${x(h.median / 1000).toFixed(0)} 14h0`} /></svg>
+        <strong>{money(h.median)}</strong>
+      </a></li>
+    ))}
+  </ul>
+  <p class="strips-all"><a href="/denver#tool">All {rows.length} neighborhoods</a></p>
+</div>

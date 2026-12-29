@@ -1,0 +1,5 @@
+---
+// A drafting note. It shows on previews only; the live site never prints one (scripts/check-content.mjs).
+import { isPreview } from '../lib/env';
+---
+{isPreview && <span class="pending">[<slot>VOICE PENDING</slot>]</span>}

@@ -2,31 +2,16 @@
 // Email signup. The form posts to /api/subscribe (worker/index.js), which calls beehiiv's API. No beehiiv script.
 // Works without JavaScript. Until launch (src/lib/env.ts) it is live only on PR previews; the live site shows it disabled.
 import { signupsOpen } from '../lib/env';
-interface Props {
-  list: 'dispatch' | 'ai-money-report';
-}
+// One list at launch: the lab dispatch (decision 2026-11-21-site-build).
 
-const { list } = Astro.props;
-
-const copy = {
-  dispatch: {
-    heading: 'The lab dispatch',
-    blurb: "What's happening in the lab, the week's best chart, where each project stands, and what we learned.",
-  },
-  'ai-money-report': {
-    heading: 'Get the AI Money Report',
-    blurb: 'A free report every two weeks on where the AI money goes, who wins, and who pays.',
-  },
-}[list];
-
-const id = `email-${list}`;
+const list = 'dispatch';
+const id = 'email-dispatch';
 ---
 <section class="signup" id={list} aria-labelledby={`${id}-heading`}>
   <div class="wrap">
     <div class="signup-text">
-      <p class="mono">Email newsletter · free · [cadence]</p>
-      <h2 id={`${id}-heading`}>{copy.heading}</h2>
-      <p>{copy.blurb} <span class="pending">[VOICE PENDING]</span></p>
+      <h2 id={`${id}-heading`}>The lab dispatch</h2>
+      <p>One email with what I made, the week&rsquo;s best chart and what I learned.</p>
     </div>
     {signupsOpen ? (
       <form method="post" action="/api/subscribe">
@@ -38,14 +23,14 @@ const id = `email-${list}`;
         <label for={id}>Email address</label>
         <input id={id} name="email" type="email" autocomplete="email" maxlength="254" required />
         <button type="submit">Sign up</button>
-        <p class="note mono">Free. Unsubscribe any time. <a href="/legal/privacy">Privacy</a></p>
+        <p class="note">Free. Unsubscribe any time. <a href="/legal/privacy">Privacy</a></p>
       </form>
     ) : (
       <form data-list={list} onsubmit="return false">
         <label for={id}>Email address</label>
         <input id={id} name="email" type="email" autocomplete="email" required disabled />
         <button type="submit" disabled>Sign up</button>
-        <p class="note mono">Signups open at launch.</p>
+        <p class="note">Signups open at launch.</p>
       </form>
     )}
   </div>

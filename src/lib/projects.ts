@@ -14,6 +14,9 @@ type RegistryProject = {
   priority?: number;
   public_url?: string | null;
   summary?: string;
+  question?: string | null;
+  stage_note?: string | null;
+  next_up?: string | null;
 };
 
 export type Project = {
@@ -24,7 +27,11 @@ export type Project = {
   priority: number;
   publicUrl: string | null;
   summary: string;
-  hasOwnList: boolean;
+  /** The question the project is trying to answer, in the founder's words (registry `question`). */
+  question?: string;
+  /** Where it stands and what comes next, in plain words (registry `stage_note`, `next_up`). */
+  stageNote?: string;
+  nextUp?: string;
   retired: boolean;
   inLab: boolean;
 };
@@ -43,19 +50,43 @@ const TYPE_LABELS: Record<string, string> = {
   product: 'Product',
 };
 
-// Projects with their own email list (decisions/2026-11-10-site-and-newsletters.md).
-const OWN_LISTS = new Set(['ai-money-report']);
+// Used until the registry carries stage_note and next_up (lab-hq decision 2026-12-24-site-rebuild).
+const STAGE_FALLBACK: Record<string, { stage?: string; next?: string }> = {
+  'denver-sales': { stage: 'Updated every Monday' },
+  'bridge-society': { stage: 'New bridges every midnight Pacific' },
+  dorkgraphs: { stage: 'One issue a week' },
+  'ai-money-report': { stage: 'Practice issues', next: 'issue 001, January 11, 2027' },
+  'congress-cards': { stage: 'Being defined' },
+  'annual-outings': { stage: 'Pilot with one group' },
+};
+
+// Each project has one address on the site.
+const ADDRESS: Record<string, string> = {
+  'denver-sales': '/denver', 'bridge-society': '/bridges', dorkgraphs: '/dorkgraphs', 'ai-money-report': '/ai-money-report',
+  'annual-outings': '/annual-outings', 'congress-cards': '/congress-cards',
+};
+export const projectHref = (id: string) => ADDRESS[id] ?? '/projects';
+
+// Shown until the registry carries it (lab-hq decision 2026-12-27-project-formats).
+const BRIDGES: RegistryProject = {
+  id: 'bridge-society', name: 'Bridge Appreciation Society', type: 'product', stage: 'operate', status: 'live', show_on_site: true, priority: 2,
+  public_url: 'https://crossings.pages.dev', summary: 'A daily game. Three photos of bridges, one globe, and a pin to drop where you think each one is.',
+};
 
 export const typeLabel = (t: string) => TYPE_LABELS[t] ?? t;
 
 const rank = (p: { retired: boolean; inLab: boolean }) => (p.retired ? 2 : p.inLab ? 1 : 0);
 
 export const statusLabel = (p: { retired: boolean; inLab: boolean }) =>
-  p.retired ? 'Retired · no longer updated' : p.inLab ? 'In the lab · not finished yet' : 'Live';
+  p.retired ? 'Retired · no longer updated' : p.inLab ? 'In the lab' : 'Live';
+
+/** One line: status, stage, what's next. */
+export const stageLine = (p: Project) => [statusLabel(p), p.stageNote, p.nextUp && `Next: ${p.nextUp}`].filter(Boolean).join(' · ');
 
 export function getProjects(): Project[] {
   const data = yaml.load(raw) as { projects: RegistryProject[] };
-  return data.projects
+  const all = data.projects.some((p) => p.id === BRIDGES.id) ? data.projects : [...data.projects, BRIDGES];
+  return all
     .filter((p) => p.show_on_site === true && SHOWN_STATUSES.has(p.status))
     .map((p) => ({
       id: p.id,
@@ -65,7 +96,9 @@ export function getProjects(): Project[] {
       priority: p.priority ?? 99,
       publicUrl: p.public_url ?? null,
       summary: p.summary ?? '',
-      hasOwnList: OWN_LISTS.has(p.id) && p.status === 'live',
+      question: p.question ?? undefined,
+      stageNote: p.stage_note ?? STAGE_FALLBACK[p.id]?.stage,
+      nextUp: p.next_up ?? STAGE_FALLBACK[p.id]?.next,
       retired: p.status === 'archived',
       inLab: p.status === 'in-the-lab',
     }))

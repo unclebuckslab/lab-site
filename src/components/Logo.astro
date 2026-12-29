@@ -1,0 +1,5 @@
+---
+// The lab's mark: a buck's antlers in fourteen dots on a seven-by-seven grid, made of the same stuff as the field.
+import { LOGO } from '../data/logo';
+---
+<svg class="logo" viewBox="0 0 70 70" aria-hidden="true" focusable="false" fill="currentColor">{LOGO.map(([x, y]) => <circle cx={x * 10 + 5} cy={y * 10 + 5} r="4.1" />)}</svg>

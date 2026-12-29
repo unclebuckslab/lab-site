@@ -1,0 +1,20 @@
+---
+// Dated rows for anything published: Latest, the home page, project pages.
+import { formatDate } from '../lib/thoughts';
+import { isoDate, type Piece } from '../lib/pieces';
+interface Props { pieces: Piece[]; label: string; heading?: 'h2' | 'h3'; summaries?: boolean }
+const { pieces, label, heading: H = 'h2', summaries = true } = Astro.props;
+---
+<ul class="rows pieces" aria-label={label}>
+  {pieces.map((p) => (
+    <li class="row">
+      <time class="row-num" datetime={isoDate(p.date)}>{formatDate(p.date)}</time>
+      <div class="row-body">
+        <p class="meta">{p.label}{p.minutes && <span>{p.minutes} minute read</span>}{p.draft && <span>Draft, previews only</span>}</p>
+        <H class="piece-title"><a href={p.href}>{p.title}</a></H>
+        {summaries && p.summary && <p>{p.summary}</p>}
+      </div>
+      {p.art && <a class="row-art" href={p.href} tabindex="-1" aria-hidden="true" set:html={p.art.replace('dg-svg dg-narrow', 'dg-svg')} />}
+    </li>
+  ))}
+</ul>

@@ -1,33 +1,21 @@
 ---
+import '../../styles/fonts-dork';
 import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
-import { getReports } from '../../lib/dorkgraphs';
-import { formatDate } from '../../lib/thoughts';
-
-const reports = await getReports();
+import Cover from '../../components/Cover.astro';
+import GoodToKnow from '../../components/GoodToKnow.astro';
+import ProjectHead from '../../components/ProjectHead.astro';
+import { STORIES } from '../../data/lab';
+import { getDorkIssues } from '../../lib/dork-issues';
+const issues = await getDorkIssues();
 ---
-<Base title="DorkGraphs" description="Reports on the numbers behind living in America now, from Uncle Buck's Laboratory." feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
-  <div class="page-head">
-    <nav class="crumbs mono" aria-label="Breadcrumb"><a href="/projects/dorkgraphs">About DorkGraphs</a></nav>
-    <h1>DorkGraphs</h1>
-    <p class="lede">The numbers behind living in America now. <span class="pending">[VOICE PENDING]</span></p>
-    <p class="mono feed"><a href="/dorkgraphs/rss.xml">RSS feed</a></p>
+<Base bleed tone="dork" title="DorkGraphs" description="The numbers behind living in America now. A new issue every week." image="/og/dorkgraphs.png" imageAlt="DorkGraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <ProjectHead title="DorkGraphs" line={STORIES.dorkgraphs.what} form="dorkgraphs" note="A new issue every Sunday.">
+    {issues[0] && <a class="button" href={issues[0].href}>Read issue {issues[0].number}</a>}
+  </ProjectHead>
+  <div class="wrap">
+    <section class="project-section" aria-labelledby="issues"><h2 id="issues">Issues</h2>
+      {issues.length ? <ul class="shelf">{issues.map((i) => <li><Cover issue={i} heading="h3" /></li>)}<li class="shelf-facts"><GoodToKnow id="dorkgraphs" /><p><a href="/dorkgraphs/rss.xml">RSS feed</a></p></li></ul> : <p>The first issue is on its way.</p>}
+    </section>
   </div>
-  {reports.length === 0 ? (
-    <p class="mono secondary empty">No reports yet.</p>
-  ) : (
-    <ul class="rows" aria-label="Reports">
-      {reports.map((r) => (
-        <li class="row">
-          <span class="row-num mono"><time datetime={r.data.date.toISOString().slice(0, 10)}>{formatDate(r.data.date)}</time></span>
-          <div class="row-body">
-            {r.data.format && <p class="mono dg-kicker">{r.data.format}</p>}
-            <h2 class="post-title"><a href={`/dorkgraphs/${r.id}`}>{r.data.title}</a></h2>
-            <p>{r.data.dek}</p>
-            {r.data.draft && <p class="mono">Draft · not on the live site</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  )}
 </Base>

@@ -1,0 +1,19 @@
+---
+// The bridge from Bridge Appreciation Society's start screen: a dark viaduct, and Timmy the troll's eyes under
+// one arch. Drawn after the game's own site/public/lib/scene.js.
+interface Props { count?: number; at?: number; height?: number; full?: boolean }
+const { count = 3, at = 1, height = 230, full = false } = Astro.props;
+const span = 300, w = span * count, deck = 40, pier = 18, r = (span - 2 * pier) / 2, crown = deck + 22;
+const arch = (i: number) => { const a = i * span + pier, b = (i + 1) * span - pier; return `M${a} ${height}V${crown + r}A${r} ${r} 0 0 1 ${b} ${crown + r}V${height}Z`; };
+const holes = Array.from({ length: count }, (_, i) => i).filter((i) => i !== at).map(arch).join('');
+const cx = (at + 0.5) * span;
+---
+<svg class:list={['arches', full && 'arches-full']} viewBox={`0 0 ${w} ${height}`} aria-hidden="true" focusable="false">
+  <path fill="#17150F" fill-rule="evenodd" d={`M0 ${deck}H${w}V${height}H0Z${holes}`} />
+  <path fill="#050608" d={arch(at)} />
+  <g class="eyes">
+    <ellipse cx={cx - 34} cy={crown + 100} rx="22" ry="18" fill="#F5C518" /><ellipse cx={cx - 34} cy={crown + 98} rx="7" ry="12" fill="#17150F" />
+    <ellipse cx={cx + 34} cy={crown + 100} rx="22" ry="18" fill="#F5C518" /><ellipse cx={cx + 34} cy={crown + 98} rx="7" ry="12" fill="#17150F" />
+  </g>
+  <g transform={`translate(${cx} ${deck}) scale(1.25)`}><path fill="#D6293E" stroke="#fff" stroke-width="1.5" d="M0 0C-3-7-10-13-10-21a10 10 0 0 1 20 0C10-13 3-7 0 0Z" /><circle cy="-21" r="3.6" fill="#fff" /></g>
+</svg>

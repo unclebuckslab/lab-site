@@ -1,18 +1,22 @@
 ---
 import Base from '../layouts/Base.astro';
+import { LAB } from '../data/lab';
 ---
-<Base title="About" description="What Uncle Buck's Laboratory is, who runs it, and how the work gets made.">
-  <div class="prose">
-    <h1>About the lab</h1>
-    <p class="lede">What the lab is and why it exists. <span class="pending">[VOICE PENDING]</span></p>
-
-    <h2>How the work gets made</h2>
-    <p>A person decides what to make. AI agents help research, build and draft. A person checks the work before anything ships. Every number links to its source. <span class="pending">[VOICE PENDING]</span></p>
-
-    <h2>Who runs it</h2>
-    <p>The lab is run by Uncle Buck, the owner and the name on the door. <span class="pending">[VOICE PENDING]</span></p>
-
-    <h2>How it's run</h2>
-    <p>The lab's operating manual is public: <a href="https://github.com/unclebuckslab/lab-hq">lab-hq on GitHub</a>.</p>
+<Base bleed title="About me" description={LAB.short}>
+  <h1 class="page-title">About me</h1>
+  <div class="about">
+    <p class="about-lead">I&rsquo;m a generalist. I&rsquo;m curious about a lot of things, and now I can build them.</p>
+    <div class="about-body">
+      <p>I work in tech, close to AI, but I&rsquo;m not a software engineer. I see what these tools can do, and I come at them the way most people will: with an idea and no idea how to code it.</p>
+      <p>Uncle Buck&rsquo;s Laboratory is my creative outlet. I call it a lab because experimenting is what I do here. I try something, see what comes out, and keep what works. It might be a game about bridges or a report on who&rsquo;s paying for AI. It might be a page that watches sneaker prices for me.</p>
+      <h2 id="ai">How I work with AI</h2>
+      <p>Mostly with Claude, and it&rsquo;s a lot like working alongside a very fast robot. I bring the idea, the taste and the last word. It does a lot of the research, the code and the first drafts. We go back and forth until I like it.</p>
+      <p>I couldn&rsquo;t have built most of this by myself, and I won&rsquo;t pretend I did. I look at new work before it goes public. Numbers come with their sources. When something&rsquo;s wrong, I say so. A few things update on their own after automated checks, like new home sales and new bridges. <a href="/standards">The rest is in the standards.</a></p>
+      <h2>Build your own</h2>
+      <p>Some of <a href="/tools">the tools I made for myself</a> could be useful to you. I show what each one does here, and I&rsquo;m turning them into kits you can give to your own AI. Those will cost a little, and they&rsquo;ll help pay for the lab.</p>
+      <h2>What stays out</h2>
+      <p>My day job. Nothing here comes from it or speaks for it.</p>
+      <p class="secondary">The lab uses Claude, which is made by Anthropic. It isn&rsquo;t part of Anthropic or endorsed by it.</p>
+    </div>
   </div>
 </Base>

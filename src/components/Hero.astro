@@ -1,0 +1,121 @@
+---
+// The home page's opening: one field of dots, drawn from the lab's own data, that rearranges itself into each
+// live project (src/scripts/field.ts). Pointing at a project shows its form; clicking goes there. Without
+// JavaScript or WebGL the still picture stays and the links work.
+import { LAB } from '../data/lab';
+import denver from '../data/denver-summary.json';
+import bridges from '../data/bridges-summary.json';
+const picks = [
+  { id: 'denver', color: 'denver', href: '/denver', title: 'Look up a Denver home sale', name: 'Denver Neighborhood Sales', text: `Each dot is a home that sold since 2015. White ones went for $2 million or more.` },
+  { id: 'bridges', color: 'bridges', href: '/bridges', title: 'Play today’s three bridges', name: 'Bridge Appreciation Society', text: `The white dots are the first ${bridges.bridges} bridges, in ${bridges.countries} countries.` },
+  { id: 'dorkgraphs', color: 'dork', href: '/dorkgraphs/issue-2', title: 'See where pay fell behind prices', name: 'DorkGraphs', text: 'The taller the state, the further it fell.' },
+];
+---
+<lab-hero class="hero" data-form="denver" style="--tone: var(--color-p-denver)">
+  <div class="field" aria-hidden="true">
+    <img class="field-still" src="/field/denver.webp" alt="" width="1600" height="1000" fetchpriority="high" />
+    <canvas></canvas>
+    <div class="field-labels"></div>
+    <p class="field-tip" hidden></p>
+  </div>
+  <h1><span>Uncle Buck&rsquo;s</span> <span>Laboratory</span></h1>
+  <slot name="nav" />
+  <p class="hero-line" id="start" tabindex="-1">{LAB.line}</p>
+  <button type="button" class="field-pause" aria-pressed="false" hidden>Pause</button>
+  <ul class="picks">
+    {picks.map((p, i) => (
+      <li><a href={p.href} data-pick={p.id} data-tone={`var(--color-p-${p.color})`} data-on={i === 0 ? '' : undefined}><strong>{p.title}</strong><span class="pick-name">{p.name}</span><span class="pick-text">{p.text}</span></a></li>
+    ))}
+  </ul>
+</lab-hero>
+<script>
+  import { field, N } from '../scripts/field';
+  import { FORMS } from '../scripts/forms';
+  import { LOGO } from '../data/logo';
+
+  /** The lab's mark as a form: each of its dots is a ball of about a thousand field dots. */
+  function logoForm(n: number) {
+    const buf = new ArrayBuffer(n * 8), p = new Int16Array(buf, 0, n * 3), s = new Uint8Array(buf, n * 6, n);
+    for (let i = 0; i < n; i++) {
+      const [x, y] = LOGO[i % LOGO.length], a = i * 2.39996, r = 0.1 * Math.sqrt((Math.floor(i / LOGO.length) + 0.5) / (n / LOGO.length));
+      p.set([((x - 3) * 0.24 + r * Math.cos(a)) * 3000, ((3 - y) * 0.24 + r * Math.sin(a)) * 3000, 0], i * 3);
+      s[i] = 70;
+    }
+    return buf;
+  }
+
+  class LabHero extends HTMLElement {
+    async connectedCallback() {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canvas = this.querySelector('canvas')!, still = this.querySelector<HTMLImageElement>('.field-still')!;
+      const links = [...this.querySelectorAll<HTMLAnchorElement>('[data-pick]')], ids = links.map((a) => a.dataset.pick!);
+      const labels = this.querySelector<HTMLElement>('.field-labels')!, tip = this.querySelector<HTMLElement>('.field-tip')!;
+      const forms = [{ make: logoForm, tilt: 0, sway: 0.25, scale: 1, y: -0.1, off: [0.22, -0.02], small: 0.62 }, ...ids.map((id) => FORMS[id])];
+      let at = 0, homes: { hoods: string[]; homes: ([number, number, number] | 0)[] } | undefined;
+
+      const paint = (i: number) => {
+        at = i;
+        this.dataset.form = ids[i];
+        this.style.setProperty('--tone', links[i].dataset.tone!);
+        links.forEach((a, k) => a.toggleAttribute('data-on', k === i));
+        tip.hidden = true;
+      };
+      const stillOnly = () => { this.removeAttribute('data-live'); still.hidden = false; canvas.hidden = true; pause.hidden = true; };
+      const pause = this.querySelector<HTMLButtonElement>('.field-pause')!;
+
+      let f: any = null;
+      try {
+        f = await field(canvas, {
+          forms, reduced,
+          onframe: (api: any) => {
+            const list = api.settled ? forms[api.form].labels ?? [] : [];
+            if (labels.dataset.for !== String(list.length && api.form)) {
+              labels.dataset.for = String(list.length && api.form);
+              labels.replaceChildren(...list.map((l: any) => Object.assign(document.createElement('span'), { textContent: l.text, className: l.flat ? 'flat' : '' })));
+            }
+            list.forEach((l: any, i: number) => { const [x, y] = api.project(...l.at); (labels.children[i] as HTMLElement).style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`; });
+          },
+        });
+      } catch (e) { console.warn('The dot field did not start; the still picture stays.', e); }
+      const show = (i: number) => { if (i === at && f?.form === i + 1) return; paint(i); if (f) f.go(i + 1); else still.src = `/field/${ids[i]}.webp`; };
+
+      // Pointing at a project, or tabbing to it, shows it.
+      let held = false;
+      links.forEach((a, i) => {
+        a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { held = true; show(i); } });
+        a.addEventListener('pointerleave', () => { held = false; });
+        a.addEventListener('focus', () => { held = true; show(i); });
+        a.addEventListener('blur', () => { held = false; });
+      });
+      if (!f) return stillOnly();
+      canvas.addEventListener('field-lost', stillOnly);
+      this.dataset.live = '';
+      still.hidden = true;
+      if (reduced) { await f.go(1); return; }
+      setTimeout(() => f.go(1), 700);
+      setTimeout(() => f.warm(), 2500);
+
+      let paused = false;
+      pause.hidden = false;
+      pause.addEventListener('click', () => { paused = !paused; f.pause(paused); pause.setAttribute('aria-pressed', String(paused)); pause.textContent = paused ? 'Play' : 'Pause'; });
+      setInterval(() => { if (!paused && !held && !document.hidden && this.getBoundingClientRect().bottom > 200) show((at + 1) % ids.length); }, 9000);
+
+      canvas.addEventListener('pointermove', async (e) => {
+        if (e.pointerType !== 'mouse' || paused) return;
+        const r = canvas.getBoundingClientRect();
+        f.move((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+        if (ids[at] !== 'denver') return;
+        homes ??= await fetch('/field/denver-homes.json').then((x) => x.json()).catch(() => undefined);
+        const hit = homes && f.at(e.clientX - r.left, e.clientY - r.top), home = hit && homes!.homes[hit.i];
+        held = !!home;
+        if (!home) { tip.hidden = true; return; }
+        tip.textContent = `${homes!.hoods[home[0]]}: sold for $${(home[1] * 1000).toLocaleString('en-US')} in ${home[2]}`;
+        tip.hidden = false;
+        tip.style.transform = `translate(${Math.min(hit.x + 16, r.width - tip.offsetWidth - 12)}px, ${hit.y - 18}px)`;
+      });
+      canvas.addEventListener('pointerleave', () => { tip.hidden = true; held = false; f.move(0, 0); });
+    }
+  }
+  customElements.define('lab-hero', LabHero);
+  void N;
+</script>

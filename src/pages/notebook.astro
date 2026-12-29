@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import NotebookEntry from '../components/NotebookEntry.astro';
+import { getNotebook } from '../lib/pieces';
+const entries = await getNotebook();
+---
+<Base bleed title="Notebook" description="Notes on what worked, what a person checked and what broke, for projects in the lab.">
+  <h1 class="page-title">Notebook</h1>
+  <div class="wrap writing"><p class="lede">What got made, what I checked and what broke. Newest first.</p>
+  {entries.length ? entries.map((e) => <NotebookEntry entry={e} anchor />) : <p>No entries yet.</p>}</div>
+</Base>

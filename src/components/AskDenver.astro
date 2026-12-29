@@ -1,0 +1,87 @@
+---
+// Ask about Denver sales in plain words. Code reads the question and counts real records (src/lib/ask-denver.ts).
+// Browsers that let a visitor's own AI use a page's tools (WebMCP, in trial) get the same search.
+const examples = ['3 bedrooms in Wash Park under $1.5 million since 2023', 'Most expensive in Highland this year', 'West Highland, built before 1910, last 2 years'];
+---
+<ask-denver class="ask">
+  <div class="wrap">
+    <h2 id="ask-h">Ask it something</h2>
+    <form role="search" aria-labelledby="ask-h">
+      <label for="ask-q">A neighborhood, a price, bedrooms, a year or an address, in your own words.</label>
+      <div class="ask-row"><input id="ask-q" name="q" type="text" autocomplete="off" maxlength="200" placeholder={examples[0]} /><button type="submit">Ask</button></div>
+    </form>
+    <p class="ask-try">Try: {examples.map((e) => <button type="button" data-try>{e}</button>)}</p>
+    <div class="ask-out"></div>
+    <p class="visually-hidden" role="status" data-heard></p>
+    <noscript><p>This box needs JavaScript. The tool below has the same sales.</p></noscript>
+  </div>
+</ask-denver>
+<script>
+  import { parse, run, type Raw } from '../lib/ask-denver';
+  const usd = (n: number) => `$${n.toLocaleString('en-US')}`, short = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1e3)}K`);
+  const day = (iso: string) => new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  let data: Promise<Raw> | undefined;
+  const load = () => (data ??= fetch('/denver/tool/data.json').then((r) => { if (!r.ok) throw Error(String(r.status)); return r.json(); }).catch((e) => { data = undefined; throw e; }));
+  const el = (tag: string, text = '', cls = '') => Object.assign(document.createElement(tag), { textContent: text, className: cls });
+
+  class AskDenver extends HTMLElement {
+    connectedCallback() {
+      const form = this.querySelector('form')!, input = this.querySelector('input')!;
+      form.addEventListener('submit', (e) => { e.preventDefault(); if (input.value.trim()) this.answer(input.value); else { this.querySelector('.ask-out')!.replaceChildren(el('p', 'Type a question first, or pick one above.')); input.focus(); } });
+      input.addEventListener('focus', () => load().catch(() => {}), { once: true });
+      this.querySelectorAll<HTMLButtonElement>('[data-try]').forEach((b) => b.addEventListener('click', () => { input.value = b.textContent!; this.answer(input.value); }));
+      this.offer();
+    }
+
+    /** Shows the answer, and reads out only its first lines, not the table. */
+    async answer(text: string) {
+      await this.show(text);
+      this.querySelector('[data-heard]')!.textContent = [...this.querySelectorAll('.ask-out > p')].map((p) => [...p.childNodes].map((n) => n.textContent).join(' ')).join(' ');
+    }
+
+    async show(text: string) {
+      const out = this.querySelector<HTMLElement>('.ask-out')!;
+      out.replaceChildren(el('p', 'Looking through the sales…'));
+      let d: Raw;
+      try { d = await load(); } catch { out.replaceChildren(el('p', 'The sales didn’t load. Try again in a minute, or use the tool below.')); return; }
+      const { q, said, left } = parse(text, d);
+      if (!said.length) { out.replaceChildren(el('p', 'I didn’t catch that. Try a neighborhood, a price, a number of bedrooms or a year, like “3 bedrooms in Berkeley under $800k”.')); return; }
+      // Words left over and no neighborhood found: most likely a place outside the 17. Say so, with no number.
+      if (left && !q.hoods.length) { out.replaceChildren(el('p', `I don’t have sales for “${left}”. The neighborhoods are ${d.meta.neighborhoods.map((n) => n.name).join(', ')}.`)); return; }
+      const a = run(q, d), heard = el('p', `Reading that as: ${said.join(', ')}.${left ? ` I skipped “${left}”.` : ''}`, 'ask-heard');
+      if (!a) { out.replaceChildren(heard, el('p', 'No sales match all of that. Try dropping one part.')); return; }
+      const big = el('p', '', 'ask-big');
+      const when = a.since ? ` ${a.since}` : '', n = a.count.toLocaleString('en-US');
+      if (a.count > 1 && q.sort === 'high') big.append(el('strong', short(a.high)), el('span', `The highest of ${n} sales${when}. The middle price was ${short(a.median)}`));
+      else if (a.count > 1 && q.sort === 'low') big.append(el('strong', short(a.low)), el('span', `The lowest of ${n} sales${when}. The middle price was ${short(a.median)}`));
+      else big.append(el('strong', a.count === 1 ? usd(a.median) : short(a.median)), el('span', a.count === 1 ? `The one sale that matches${a.since ? ` ${a.since}` : ''}` : `The middle price of ${a.count.toLocaleString('en-US')} sales${a.since ? ` ${a.since}` : ''}, from ${short(a.low)} to ${short(a.high)}`));
+      const bars = el('ol', '', 'ask-bars'), top = Math.max(...a.byYear.map((y) => y.median));
+      if (a.byYear.length > 1) a.byYear.forEach((y) => { const li = el('li'), bar = el('i'); bar.style.height = `${Math.max(3, (y.median / top) * 100)}%`; const box = el('span', '', 'bar'); box.append(bar); li.append(el('b', short(y.median)), box, el('span', String(y.year))); li.title = `${y.count} sales`; bars.append(li); });
+      const wrap = el('div', '', 'scroll'); wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'Matching sales');
+      const table = el('table') as HTMLTableElement; table.append(el('caption', a.count > a.rows.length ? `${{ recent: 'The latest', high: 'The highest', low: 'The lowest', big: 'The biggest' }[q.sort]} ${a.rows.length}` : 'All of them'));
+      const head = table.createTHead().insertRow(); ['Sold', 'Address', 'Neighborhood', 'Price', 'Beds', 'Baths', 'Square feet'].forEach((h) => { const th = el('th', h) as HTMLTableCellElement; th.scope = 'col'; head.append(th); });
+      const body = table.createTBody(); a.rows.forEach((r) => { const tr = body.insertRow(); [day(r.date), r.address, r.hood, usd(r.price), r.beds || '', r.baths || '', r.sqft?.toLocaleString('en-US') ?? ''].forEach((c) => { tr.insertCell().textContent = String(c); }); });
+      wrap.append(table);
+      out.replaceChildren(heard, big, ...(a.byYear.length > 1 ? [bars] : []), wrap);
+    }
+
+    /** Lets an AI that's helping the visitor run the same search on this page. */
+    async offer() {
+      const ctx = (document as any).modelContext;
+      if (!ctx?.registerTool) return;
+      try {
+        await ctx.registerTool({
+          name: 'search_denver_home_sales',
+          description: 'Search recorded single-family home sales since 2015 in 17 Denver neighborhoods. Takes a plain question with any mix of neighborhood, price, bedrooms, baths, square feet, year sold and year built. Returns the count, median, range, median by year and up to 8 matching sales, computed from city records.',
+          inputSchema: { type: 'object', properties: { question: { type: 'string', description: 'For example: 3 bedrooms in Washington Park under $1.5 million since 2023' } }, required: ['question'] },
+          annotations: { readOnlyHint: true },
+          execute: async ({ question }: { question: string }) => {
+            const d = await load(), { q, said, left } = parse(String(question).slice(0, 200), d);
+            return JSON.stringify(said.length ? { understood: said, ignored: left || undefined, result: run(q, d) ?? 'No matching sales', source: 'City and County of Denver open data, via unclebuckslab.com/denver' } : { error: 'Name a neighborhood, price, bedroom count or year.' });
+          },
+        });
+      } catch (e) { console.warn('Could not offer the sales search to this browser.', e); }
+    }
+  }
+  customElements.define('ask-denver', AskDenver);
+</script>

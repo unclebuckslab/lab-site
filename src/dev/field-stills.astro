@@ -1,0 +1,13 @@
+---
+// Not a page for visitors: scripts/field/stills.mjs opens it to draw the still pictures. Built only with STILLS=1 (astro.config.mjs).
+---
+<!doctype html><html lang="en"><head><title>Field stills</title><meta name="robots" content="noindex" /></head><body style="margin:0"><canvas style="width:1600px;height:1000px;display:block"></canvas>
+<script>
+  import { field } from '../scripts/field';
+  import { FORMS } from '../scripts/forms';
+  (window as any).drawStill = async (id: string) => {
+    const old = document.querySelector('canvas')!, c = old.cloneNode() as HTMLCanvasElement; old.replaceWith(c);
+    const f: any = await field(c, { forms: [{ ...FORMS[id], labels: undefined }], reduced: true, accent: id === 'congress' ? '#0B0C0E' : undefined });
+    f.draw(); return c.toDataURL('image/png');
+  };
+</script></body></html>

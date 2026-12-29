@@ -1,0 +1,39 @@
+---
+// What each personal tool looks like in use, drawn with made-up data. Never his real trips, shows, sizes or searches.
+import world from '../data/dot-world.json';
+interface Props { id: string; bare?: boolean }
+const { id, bare = false } = Astro.props;
+const p = (lon: number, lat: number) => [(lon + 180) / 360 * world.width, (83 - lat) / 139 * world.height];
+const cities: [string, number, number][] = [['Chicago', -87.6, 41.9], ['Lisbon', -9.1, 38.7], ['Reykjavik', -21.9, 64.1], ['Tokyo', 139.7, 35.7], ['Lima', -77, -12], ['Cape Town', 18.4, -33.9]];
+const legs: [number, number, boolean][] = [[0, 1, true], [0, 2, true], [0, 4, true], [1, 5, false], [0, 3, false]];
+const at = cities.map(([, lon, lat]) => p(lon, lat));
+const curve = (a: number[], b: number[]) => `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 2} ${Math.min(a[1], b[1]) - Math.abs(a[0] - b[0]) * 0.22} ${b[0]} ${b[1]}`;
+---
+<figure class={`sample sample-${id}`}>
+  {id === 'flight-atlas' && (
+    <svg viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label="Sample map: trips from Chicago to Lisbon, Reykjavik and Lima, with Cape Town and Tokyo still to come.">
+      <path d={world.d} fill="none" stroke="#6B6E73" stroke-width="3.6" stroke-linecap="round" />
+      {legs.map(([a, b, been]) => <path d={curve(at[a], at[b])} fill="none" stroke={been ? '#FF9EC4' : '#FFFFFF'} stroke-width="4" stroke-dasharray={been ? undefined : '0.1 9'} stroke-linecap="round" />)}
+      {cities.map(([name], i) => <g><circle cx={at[i][0]} cy={at[i][1]} r="8" fill={i === 0 ? '#FFFFFF' : '#FF9EC4'} /><text x={at[i][0] + (i === 3 ? -10 : 11)} y={at[i][1] + (i === 2 ? -12 : 22)} class="city" fill="#FFFFFF" text-anchor={i === 3 ? 'end' : 'start'} stroke="#0B0C0E">{name}</text></g>)}
+    </svg>
+  )}
+  {id === 'concert-watch' && (
+    <div class="gig">
+      <p class="gig-soon"><strong>On sale in 2 days</strong> The Paper Lanterns, $48 and up</p>
+      <ul>{[['Mar', '6', 'Low Tide Orchestra', 'The old mill', '$35'], ['Mar', '21', 'Dusty Almanac', 'Third Street Hall', '$28'], ['Apr', '3', 'The Paper Lanterns', 'The fairgrounds', '$48']].map(([m, d, act, venue, price]) => <li><span class="gig-date"><b>{m}</b>{d}</span><span><strong>{act}</strong>{venue}</span><span class="gig-price">{price}</span></li>)}</ul>
+    </div>
+  )}
+  {id === 'sneaker-tracker' && (
+    <div class="kicks">
+      {[['Runner One, sand', '$142', 'Down $18 this week', 'M0 14L20 12L40 16L60 15L80 24L100 34'], ['Court Low, green', '$96', 'No change', 'M0 22L20 20L40 22L60 21L80 22L100 22'], ['Trail Mid, clay', '$210', 'Up $11 this week', 'M0 32L20 30L40 28L60 27L80 20L100 14']].map(([name, price, note, d]) => <div><strong>{name}</strong><b>{price}</b><svg viewBox="-3 0 106 44" aria-hidden="true"><path d={d} fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{note}</span></div>)}
+    </div>
+  )}
+  {id === 'role-tracker' && (
+    <div class="roles">
+      <table><thead><tr><th>Company</th><th>Role</th><th>Where</th><th>Fit</th></tr></thead><tbody>
+        {[['A map company', 'Program manager', 'Denver', 'Strong'], ['A robotics lab', 'Customer education lead', 'Remote', 'Good'], ['A payments company', 'Operations manager', 'Chicago', 'Reach'], ['A chip maker', 'Partner manager', 'New York', 'Closed']].map((r) => <tr class={r[3] === 'Closed' ? 'closed' : undefined}>{r.map((c, i) => <td>{i === 3 ? <span class={`fit fit-${c}`}>{c}</span> : c}</td>)}</tr>)}
+      </tbody></table>
+    </div>
+  )}
+  {!bare && <figcaption>Made-up data.</figcaption>}
+</figure>

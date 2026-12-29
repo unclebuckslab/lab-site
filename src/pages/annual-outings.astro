@@ -1,0 +1,43 @@
+---
+// Annual Outings: a story of something being built. Posts are Markdown in src/content/build/.
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import PickDemo from '../components/PickDemo.astro';
+import { STORIES } from '../data/lab';
+import ProjectHead from '../components/ProjectHead.astro';
+import home from '../assets/projects/outings-home.png';
+import money from '../assets/projects/outings-money.png';
+import pick from '../assets/projects/outings-pick.png';
+import { isPreview } from '../lib/env';
+import { isoDate } from '../lib/pieces';
+import { formatDate } from '../lib/thoughts';
+import { getProjects } from '../lib/projects';
+const project = getProjects().find((p) => p.id === 'annual-outings')!;
+const entries = (await getCollection('build', (e) => e.data.project === 'annual-outings' && (isPreview || !e.data.draft))).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const posts = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+<Base bleed tone="outings" title={project.name} description={project.summary} image="/og/annual-outings.png" imageAlt={project.name} project="annual-outings">
+  <ProjectHead title="Annual Outings" line={STORIES['annual-outings'].what} note="Being built now, with one group of friends.">
+    <a class="button" href="#try-pick">Try the trip picker</a>
+    <div class="phones" slot="art">
+      <Image src={money} width={300} densities={[1, 2]} alt="The app asks what you can spend on the trip, flights included. A lock says only you see this." />
+      <Image src={home} width={300} densities={[1, 2]} alt="The app's home screen for a made-up crew, The Sample Six: year 3, fall 2027, and one thing to do, rate 3 trips." />
+      <Image src={pick} width={300} densities={[1, 2]} alt="The app's Pick the trip screen: a Catskills cabin, your own estimate of $860, and I'm in, Maybe or Can't." />
+    </div>
+  </ProjectHead>
+  <div class="wrap">
+    <PickDemo />
+    {posts.length > 0 && (
+      <section class="project-section" aria-labelledby="build"><h2 id="build">The build so far</h2>
+        <ol class="log">{posts.map(({ e, Content }) => (
+          <li id={e.id}>
+            <p class="log-date"><time datetime={isoDate(e.data.date)}>{formatDate(e.data.date)}</time>{e.data.draft && <span class="secondary">Draft, previews only</span>}</p>
+            <div class="log-body"><h3>{e.data.title}</h3><Content /></div>
+          </li>
+        ))}</ol>
+      </section>
+    )}
+    <p class="fine">Nobody sees another person&rsquo;s budget, hard nos or individual ratings. It&rsquo;s free, with no ads that track you. The screens above are from the pilot build, with a made-up crew.</p>
+  </div>
+</Base>

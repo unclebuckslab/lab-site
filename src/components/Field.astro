@@ -1,0 +1,29 @@
+---
+// One form of the dot field, for a project's header. Decoration beside the words; the still picture covers no
+// JavaScript, no WebGL and reduced motion.
+interface Props { form: string; ink?: string; accent?: string; center?: boolean }
+const { form, ink = '#0B0C0E', accent = form === 'congress' ? '#0B0C0E' : '#FFFFFF', center } = Astro.props;
+---
+<lab-field class:list={['field', center && 'field-center']} data-form={form} data-ink={ink} data-accent={accent} data-center={center ? '' : undefined} aria-hidden="true">
+  <img class="field-still" src={`/field/${form}.webp`} alt="" width="1600" height="1000" />
+  <canvas></canvas>
+</lab-field>
+<script>
+  import { field } from '../scripts/field';
+  import { FORMS } from '../scripts/forms';
+  class LabField extends HTMLElement {
+    async connectedCallback() {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const canvas = this.querySelector('canvas')!, still = this.querySelector<HTMLImageElement>('.field-still')!, d = this.dataset;
+      try {
+        const f: any = await field(canvas, { forms: [{ ...FORMS[d.form!], ...FORMS[d.form!].head, ...(d.center !== undefined && { off: [0, 0] }), labels: undefined }], ink: d.ink, accent: d.accent, narrow: 66 });
+        if (!f) return;
+        still.hidden = true;
+        canvas.addEventListener('field-lost', () => { still.hidden = false; canvas.hidden = true; });
+        document.querySelector('[data-field-pause]')?.addEventListener('click', (e) => { const b = e.currentTarget as HTMLElement, p = b.getAttribute('aria-pressed') !== 'true'; f.pause(p); b.setAttribute('aria-pressed', String(p)); b.textContent = p ? 'Play' : 'Pause'; });
+        document.querySelector('[data-field-pause]')?.removeAttribute('hidden');
+      } catch (e) { console.warn('The dot field did not start; the still picture stays.', e); }
+    }
+  }
+  customElements.define('lab-field', LabField);
+</script>

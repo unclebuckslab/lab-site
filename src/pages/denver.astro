@@ -1,0 +1,18 @@
+---
+// The Denver tool (decision 2026-11-25-denver-stable-url), with a box that answers questions in plain words.
+import Base from '../layouts/Base.astro';
+import ProjectHead from '../components/ProjectHead.astro';
+import AskDenver from '../components/AskDenver.astro';
+import DenverTool from '../components/DenverTool.astro';
+import GoodToKnow from '../components/GoodToKnow.astro';
+import { STORIES } from '../data/lab';
+import { getProjects } from '../lib/projects';
+const project = getProjects().find((p) => p.id === 'denver-sales')!;
+---
+<Base bleed tone="denver" title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name} project="denver-sales">
+  <ProjectHead title="Denver Neighborhood Sales" line={STORIES['denver-sales'].what} form="denver" note="New sales every Monday.">
+    <a class="button" href="#tool">Open the tool</a>
+  </ProjectHead>
+  <AskDenver />
+  <div class="wide" id="tool"><DenverTool /><GoodToKnow id="denver-sales" as="line" /></div>
+</Base>
