@@ -1,12 +1,12 @@
 ---
 // The end of every project page: where this came from, and the next thing to open.
 import { getProjects, projectHref } from '../lib/projects';
-import { LOOK } from '../data/projects-look';
+import { LOOK, ART } from '../data/projects-look';
 interface Props { id: string }
 const order = ['bridge-society', 'denver-sales', 'dorkgraphs', 'ai-money-report', 'annual-outings', 'congress-cards'];
 const all = getProjects(), i = order.indexOf(Astro.props.id);
 const next = [1, 2].map((k) => all.find((p) => p.id === order[(i + k) % order.length])).filter(Boolean) as typeof all;
 ---
 <nav class="next" aria-label="More from the lab">
-  {next.map((p) => <a href={projectHref(p.id)} style={`--tone: var(--color-p-${LOOK[p.id].color})`}><strong>{p.name}</strong><span>{LOOK[p.id].verb}</span></a>)}
+  {next.map((p) => <a href={projectHref(p.id)} style={`--tone: var(--color-p-${LOOK[p.id].color})`}>{ART[p.id] && <img class={`tile-art art-${ART[p.id]}`} src={`/field/${ART[p.id]}.webp`} alt="" width="1600" height="1000" loading="lazy" />}<strong>{p.name}</strong><span>{LOOK[p.id].verb}</span></a>)}
 </nav>

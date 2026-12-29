@@ -15,9 +15,7 @@ const issues = await getDorkIssues();
   </ProjectHead>
   <div class="wrap">
     <section class="project-section" aria-labelledby="issues"><h2 id="issues">Issues</h2>
-      {issues.length ? <ul class="shelf">{issues.map((i) => <li><Cover issue={i} heading="h3" /></li>)}</ul> : <p>The first issue is on its way.</p>}
-      <p><a href="/dorkgraphs/rss.xml">RSS feed</a></p>
+      {issues.length ? <ul class="shelf">{issues.map((i) => <li><Cover issue={i} heading="h3" /></li>)}<li class="shelf-facts"><GoodToKnow id="dorkgraphs" /><p><a href="/dorkgraphs/rss.xml">RSS feed</a></p></li></ul> : <p>The first issue is on its way.</p>}
     </section>
-    <GoodToKnow id="dorkgraphs" />
   </div>
 </Base>

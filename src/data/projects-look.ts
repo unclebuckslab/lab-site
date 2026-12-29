@@ -9,3 +9,5 @@ export const LOOK: Record<string, Look> = {
   'annual-outings': { color: 'outings', verb: 'Try the trip picker', action: 'Try it', href: '/annual-outings' },
   'congress-cards': { color: 'congress', verb: 'See the plan', action: 'See the plan', href: '/congress-cards' },
 };
+/** Projects with a dot form, and its still in public/field. */
+export const ART: Record<string, string> = { 'denver-sales': 'denver', 'bridge-society': 'bridges', dorkgraphs: 'dorkgraphs', 'congress-cards': 'congress' };

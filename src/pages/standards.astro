@@ -14,9 +14,8 @@ const principles = [
 ---
 <Base title="Standards" description="The seven principles every project in the lab follows, how claims are labeled, and the corrections log." bleed>
   <h1 class="page-title">Standards</h1>
+  <ol class="principles" aria-label="The seven rules every project follows">{principles.map(([t, d]) => <li><strong>{t.replace(/\.$/, '')}</strong><span>{d}</span></li>)}</ol>
   <div class="wrap prose">
-    <p class="lede">Every project follows all seven.</p>
-    <ol class="principles">{principles.map(([t, d]) => <li><strong>{t}</strong> {d}</li>)}</ol>
     <h2>How claims are labeled</h2>
     <dl class="labels">
       <div><dt>Fact</dt><dd>Taken from a source document, and linked to it.</dd></div>
@@ -26,6 +25,6 @@ const principles = [
     </dl>
     <h2 id="corrections">Corrections</h2>
     <p>When I get something wrong, I fix it and say what changed. Corrections are listed here, newest first.</p>
-    <p >None so far.</p>
+    <p>None so far.</p>
   </div>
 </Base>

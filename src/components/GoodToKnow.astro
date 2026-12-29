@@ -1,7 +1,9 @@
 ---
+// What a reader should know about a project's numbers and privacy, set to suit each page: a line under the tool, a
+// list inside a dark section, or rows beside something else.
 import { GOOD_TO_KNOW } from '../data/project-pages';
-interface Props { id: string }
+interface Props { id: string; as?: 'line' | 'list' }
+const { id, as = 'list' } = Astro.props;
+const facts = GOOD_TO_KNOW[id];
 ---
-<section class="made" aria-label="Good to know">
-  <dl>{GOOD_TO_KNOW[Astro.props.id].map((h) => <div><dt>{h.label}</dt><dd>{h.text}</dd></div>)}</dl>
-</section>
+{as === 'line' ? <p class="fine">{facts.map((h) => h.text).join(' ')}</p> : <dl class="facts" aria-label="Good to know">{facts.map((h) => <div><dt>{h.label}</dt><dd>{h.text}</dd></div>)}</dl>}

@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import ProjectHead from '../components/ProjectHead.astro';
 import SampleCard from '../components/SampleCard.astro';
-import GoodToKnow from '../components/GoodToKnow.astro';
 import { STORIES } from '../data/lab';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'congress-cards')!;
@@ -10,8 +9,7 @@ const project = getProjects().find((p) => p.id === 'congress-cards')!;
 <Base bleed tone="congress" title={project.name} description={project.summary} image="/og/congress-cards.png" imageAlt={project.name} project="congress-cards">
   <ProjectHead title="Congress Cards" line={STORIES['congress-cards'].what} form="congress" note="Still being planned. Each column of dots is a seat: 535 in all, one card each." />
   <div class="wrap card-plan">
-    <div><h2>What a card will look like</h2><p>Four parts, the same for everyone, with a source on every line. No real member is on one yet.</p></div>
+    <div><h2>What a card will look like</h2><p>Four parts, the same for everyone, with a source on every line. No real member is on one yet.</p><p class="secondary">The facts will come from public records, with the same rules for every member and every party. The cards carry no opinion.</p></div>
     <SampleCard />
   </div>
-  <div class="wrap"><GoodToKnow id="congress-cards" /></div>
 </Base>

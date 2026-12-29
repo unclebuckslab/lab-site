@@ -20,7 +20,7 @@ const curve = (a: number[], b: number[]) => `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 
   {id === 'concert-watch' && (
     <div class="gig">
       <p class="gig-soon"><strong>On sale in 2 days</strong> The Paper Lanterns, $48 and up</p>
-      <ul>{[['Mar', '6', 'Low Tide Orchestra', 'The Example Theater', '$35'], ['Mar', '21', 'Dusty Almanac', 'Sample Hall', '$28'], ['Apr', '3', 'The Paper Lanterns', 'Placeholder Park', '$48']].map(([m, d, act, venue, price]) => <li><span class="gig-date"><b>{m}</b>{d}</span><span><strong>{act}</strong>{venue}</span><span class="gig-price">{price}</span></li>)}</ul>
+      <ul>{[['Mar', '6', 'Low Tide Orchestra', 'The old mill', '$35'], ['Mar', '21', 'Dusty Almanac', 'Third Street Hall', '$28'], ['Apr', '3', 'The Paper Lanterns', 'The fairgrounds', '$48']].map(([m, d, act, venue, price]) => <li><span class="gig-date"><b>{m}</b>{d}</span><span><strong>{act}</strong>{venue}</span><span class="gig-price">{price}</span></li>)}</ul>
     </div>
   )}
   {id === 'sneaker-tracker' && (
@@ -31,7 +31,7 @@ const curve = (a: number[], b: number[]) => `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 
   {id === 'role-tracker' && (
     <div class="roles">
       <table><thead><tr><th>Company</th><th>Role</th><th>Where</th><th>Fit</th></tr></thead><tbody>
-        {[['Example Corp', 'Program manager', 'Denver', 'Strong'], ['Sample Labs', 'Customer education lead', 'Remote', 'Good'], ['Placeholder', 'Operations manager', 'Chicago', 'Reach'], ['Example Corp', 'Partner manager', 'New York', 'Closed']].map((r) => <tr class={r[3] === 'Closed' ? 'closed' : undefined}>{r.map((c, i) => <td>{i === 3 ? <span class={`fit fit-${c}`}>{c}</span> : c}</td>)}</tr>)}
+        {[['A map company', 'Program manager', 'Denver', 'Strong'], ['A robotics lab', 'Customer education lead', 'Remote', 'Good'], ['A payments company', 'Operations manager', 'Chicago', 'Reach'], ['A chip maker', 'Partner manager', 'New York', 'Closed']].map((r) => <tr class={r[3] === 'Closed' ? 'closed' : undefined}>{r.map((c, i) => <td>{i === 3 ? <span class={`fit fit-${c}`}>{c}</span> : c}</td>)}</tr>)}
       </tbody></table>
     </div>
   )}

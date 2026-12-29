@@ -2,6 +2,7 @@
 // so publishing a piece updates every page at once.
 import { getCollection } from 'astro:content';
 import { getDorkIssues } from './dork-issues';
+import { toChart } from './charts';
 import { isPreview } from './env';
 
 export const PIECE_TYPES = {
@@ -23,6 +24,8 @@ export type Piece = {
   projects: string[];
   minutes?: number;
   draft: boolean;
+  /** A drawing to show beside it. */
+  art?: string;
 };
 
 const shown = (e: { data: { draft: boolean } }) => isPreview || !e.data.draft;
@@ -46,7 +49,7 @@ export async function getPieces(): Promise<Piece[]> {
   ]);
   const pieces: Piece[] = [
     // DorkGraphs is one entry a week; each report's own page is reached from its issue.
-    ...dorks.map((d) => ({ type: 'dorkgraphs' as const, label: 'DorkGraphs', title: `DorkGraphs ${d.title}`, summary: d.summary, href: d.href, date: d.date, projects: ['dorkgraphs'], draft: d.draft })),
+    ...dorks.map((d) => ({ type: 'dorkgraphs' as const, label: `DorkGraphs ${d.title}`, title: d.slides[0].title, summary: d.slides.length > 1 ? `Also in this issue: ${d.slides.slice(1).map((x) => x.title).join('; ')}.` : d.slides[0].dek, art: toChart(d.slides[0], { href: d.href, date: d.date }).narrow, href: d.href, date: d.date, projects: ['dorkgraphs'], draft: d.draft })),
     ...issues.map((e) => ({ type: 'issue' as const, label: `AI Money Report · Issue ${String(e.data.number).padStart(3, '0')}`, title: e.data.title, summary: e.data.summary, href: `/ai-money-report/${e.id}`, date: e.data.date, projects: ['ai-money-report'], minutes: readMinutes(e.body), draft: e.data.draft })),
     ...thoughts.map((e) => ({ type: 'thought' as const, label: 'Thoughts', title: e.data.title, summary: e.data.summary, href: `/thoughts/${e.id}`, date: e.data.date, projects: e.data.projects, minutes: readMinutes(e.body), draft: e.data.draft })),
     ...notebook.map((e) => ({ type: 'notebook' as const, label: 'Lab notebook', title: e.data.title, summary: undefined, href: `/notebook#${e.id}`, date: e.data.date, projects: [e.data.project], draft: e.data.draft })),

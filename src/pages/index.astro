@@ -11,12 +11,14 @@ import { LAB, STORIES, PERSONAL, TOOLS } from '../data/lab';
 import denver from '../data/denver-summary.json';
 import { getDorkIssues } from '../lib/dork-issues';
 import { toChart } from '../lib/charts';
+import { dotMap } from '../lib/dot-map';
 import { getIssues } from '../lib/pieces';
 import { formatDate } from '../lib/thoughts';
 
 const [dork] = await getDorkIssues();
 const slide = dork && dork.slides[0];
 const chart = slide && toChart(slide, { href: dork.href, date: dork.date });
+const dots = chart && dotMap(chart.narrow);
 const report = (await getIssues()).find((i) => !i.data.draft);
 const day = (iso: string) => formatDate(new Date(iso));
 ---
@@ -37,7 +39,7 @@ const day = (iso: string) => formatDate(new Date(iso));
     {chart && (
       <article class="tile tile-5 t-dork" style="--tone: var(--color-p-dork)">
         <div class="tile-words"><h3><a href={dork.href}>DorkGraphs</a></h3><p>This week: {chart.title.replace(/\.?$/, '.')}</p><p class="tile-small">Issue {dork.number}, {dork.slides.length} charts. A new one every Sunday.</p></div>
-        <div class="tile-chart" set:html={chart.narrow.replace('dg-svg dg-narrow', 'dg-svg')} />
+        {dots ? <div class="tile-dots"><Fragment set:html={dots} /><p class="tile-small">{chart.sub}</p></div> : <div class="tile-chart" set:html={chart.narrow.replace('dg-svg dg-narrow', 'dg-svg')} />}
       </article>
     )}
     <article class="tile tile-12 t-denver" style="--tone: var(--color-p-denver)">

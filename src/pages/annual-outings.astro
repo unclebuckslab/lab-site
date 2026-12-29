@@ -4,7 +4,6 @@ import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PickDemo from '../components/PickDemo.astro';
-import GoodToKnow from '../components/GoodToKnow.astro';
 import { STORIES } from '../data/lab';
 import ProjectHead from '../components/ProjectHead.astro';
 import home from '../assets/projects/outings-home.png';
@@ -39,7 +38,6 @@ const posts = await Promise.all(entries.map(async (e) => ({ e, Content: (await r
         ))}</ol>
       </section>
     )}
-    <p class="secondary">Screens are from the pilot build, with a made-up crew.</p>
-    <GoodToKnow id="annual-outings" />
+    <p class="fine">Nobody sees another person&rsquo;s budget, hard nos or individual ratings. It&rsquo;s free, with no ads that track you. The screens above are from the pilot build, with a made-up crew.</p>
   </div>
 </Base>

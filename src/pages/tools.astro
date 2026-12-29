@@ -7,10 +7,12 @@ import { TOOLS, PERSONAL } from '../data/lab';
 ---
 <Base bleed tone="tools" title={PERSONAL.title} description="Dashboards and trackers built with AI for everyday life: flights, concerts, sneakers and jobs. What they do and how they work.">
   <ProjectHead wide title={PERSONAL.title} line="These four run parts of my own life, so nobody else can use them. I’m working on kits, so you and your own AI can build yours."></ProjectHead>
+  <div class="stories">
   {TOOLS.map((t) => (
-    <article class="tool-story" id={t.id}>
+    <article class={`tool-story story-${t.id}`} id={t.id}>
       <div class="tool-words"><h2>{t.name}</h2>{t.does.map((d) => <p>{d}</p>)}<h3>How it works</h3><p>{t.works}</p></div>
       <ToolSample id={t.id} />
     </article>
   ))}
+  </div>
 </Base>

@@ -14,6 +14,5 @@ const project = getProjects().find((p) => p.id === 'denver-sales')!;
     <a class="button" href="#tool">Open the tool</a>
   </ProjectHead>
   <AskDenver />
-  <div class="wide" id="tool"><DenverTool /></div>
-  <div class="wrap"><GoodToKnow id="denver-sales" /></div>
+  <div class="wide" id="tool"><DenverTool /><GoodToKnow id="denver-sales" as="line" /></div>
 </Base>

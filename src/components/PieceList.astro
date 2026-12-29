@@ -14,6 +14,7 @@ const { pieces, label, heading: H = 'h2', summaries = true } = Astro.props;
         <H class="piece-title"><a href={p.href}>{p.title}</a></H>
         {summaries && p.summary && <p>{p.summary}</p>}
       </div>
+      {p.art && <a class="row-art" href={p.href} tabindex="-1" aria-hidden="true" set:html={p.art.replace('dg-svg dg-narrow', 'dg-svg')} />}
     </li>
   ))}
 </ul>
