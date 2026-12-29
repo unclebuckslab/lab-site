@@ -1,17 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
+import ProjectHead from '../components/ProjectHead.astro';
 import SampleCard from '../components/SampleCard.astro';
 import GoodToKnow from '../components/GoodToKnow.astro';
 import { STORIES } from '../data/lab';
-import Story from '../components/Story.astro';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'congress-cards')!;
 ---
-<Base title={project.name} description={project.summary} image="/og/congress-cards.png" imageAlt={project.name} project="congress-cards">
-  <div class="skin">
-    <header class="hero"><h1>{project.name}</h1><p>{STORIES['congress-cards'].what}</p><p>The cards aren&rsquo;t published yet. This is the layout, with no real member on it.</p></header>
-    <Story id="congress-cards" what={false} />
+<Base bleed tone="congress" title={project.name} description={project.summary} image="/og/congress-cards.png" imageAlt={project.name} project="congress-cards">
+  <ProjectHead title="Congress Cards" line={STORIES['congress-cards'].what} form="congress" note="Still being planned. Each column of dots is a seat: 535 in all, one card each." />
+  <div class="wrap card-plan">
+    <div><h2>What a card will look like</h2><p>Four parts, the same for everyone, with a source on every line. This one is blank because nothing&rsquo;s published yet.</p></div>
     <SampleCard />
-    <GoodToKnow id="congress-cards" />
   </div>
+  <div class="wrap"><GoodToKnow id="congress-cards" /></div>
 </Base>

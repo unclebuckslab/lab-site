@@ -1,27 +1,16 @@
 ---
 // The tools he built for himself. What they do and roughly how they work; never how to build one.
-import '../styles/fonts-projects';
 import Base from '../layouts/Base.astro';
-import Mark from '../components/Mark.astro';
+import ProjectHead from '../components/ProjectHead.astro';
 import ToolSample from '../components/ToolSample.astro';
 import { TOOLS, PERSONAL } from '../data/lab';
 ---
-<Base title={PERSONAL.title} description="Dashboards and trackers built with AI for everyday life: flights, concerts, sneakers and jobs. What they do and how they work.">
-  <header class="tools-head hero">
-    <h1>{PERSONAL.title}</h1>
-    <p>A regular person can have software made just for them now. These are mine. I&rsquo;m working on kits, so you can hand one to your own AI and end up with yours.</p>
-  </header>
+<Base bleed tone="tools" title={PERSONAL.title} description="Dashboards and trackers built with AI for everyday life: flights, concerts, sneakers and jobs. What they do and how they work.">
+  <ProjectHead title={PERSONAL.title} line="A regular person can have software made just for them now. These four are mine. I’m working on kits, so you and your own AI can build yours." />
   {TOOLS.map((t) => (
     <article class="tool-story" id={t.id}>
-      <div class="tool-words">
-        <Mark id={t.id} />
-        <h2>{t.name}</h2>
-        {t.does.map((d) => <p>{d}</p>)}
-        <h3>How it works</h3>
-        <p>{t.works}</p>
-      </div>
+      <div class="tool-words"><h2>{t.name}</h2>{t.does.map((d) => <p>{d}</p>)}<h3>How it works</h3><p>{t.works}</p></div>
       <ToolSample id={t.id} />
     </article>
   ))}
-  <p class="tools-end">Want to know when the first kit is ready? Sign up below.</p>
 </Base>

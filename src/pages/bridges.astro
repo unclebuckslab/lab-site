@@ -1,30 +1,27 @@
 ---
 // Bridge Appreciation Society. The game runs at its own address, full screen: it keeps a player's streak in
 // their browser, and it refuses to load inside another page.
-import '../styles/fonts-projects';
+import '@fontsource-variable/besley';
 import Base from '../layouts/Base.astro';
+import ProjectHead from '../components/ProjectHead.astro';
 import Arches from '../components/Arches.astro';
 import MeetingNumber from '../components/MeetingNumber.astro';
 import GoodToKnow from '../components/GoodToKnow.astro';
-import Story from '../components/Story.astro';
+import { STORIES } from '../data/lab';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'bridge-society')!;
 ---
-<Base title={project.name} description={project.summary} skin="bridges" project="bridge-society">
-  <header class="wrap skin hero bridges-hero">
-    <h1>Bridge<br />Appreciation<br />Society</h1>
-    <p>A free daily game. You see a photo of a bridge and guess where on Earth it is. Three a day.</p>
-    <a class="button primary" href={project.publicUrl!}>Play today&rsquo;s game</a>
-    <MeetingNumber />
-  </header>
-  <Arches count={5} at={3} full />
-  <div class="under"><div class="wrap">
+<Base bleed tone="bridges" image="/og/bridge-society.png" imageAlt="Bridge Appreciation Society" title={project.name} description={project.summary} project="bridge-society">
+  <ProjectHead title="Bridge Appreciation Society" line={STORIES['bridge-society'].what} form="bridges">
+    <a class="button" href={project.publicUrl!}>Play today&rsquo;s game</a><MeetingNumber />
+  </ProjectHead>
+  <div class="viaduct"><Arches count={7} at={4} full /></div>
+  <section class="under"><div class="wrap">
     <ol class="rules">
-      <li>Look at a photo of a bridge.</li>
-      <li>Drop a pin on the globe. The closer you are, the more you score, up to 1,000.</li>
-      <li>Score 1,500 across three bridges to get past Timmy, the troll underneath.</li>
+      <li><strong>Look</strong>You get one photo of a bridge.</li>
+      <li><strong>Guess</strong>Drop a pin on the globe. The closer you are, the more you score, up to 1,000.</li>
+      <li><strong>Cross</strong>Score 1,500 across three bridges to get past Timmy, the troll underneath.</li>
     </ol>
-    <Story id="bridge-society" what={false} />
-    <GoodToKnow id="bridge-society" />
-  </div></div>
+  </div></section>
+  <div class="wrap"><GoodToKnow id="bridge-society" /></div>
 </Base>

@@ -1,5 +1,5 @@
 ---
-import '@fontsource-variable/inter';
+import '../../styles/fonts-dork';
 import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
 import Slides from '../../components/Slides.astro';
@@ -11,16 +11,16 @@ export async function getStaticPaths() {
 }
 const { issue, newer, older } = Astro.props;
 ---
-<Base title={`DorkGraphs ${issue.title}`} description={issue.summary} article={{ date: issue.date, type: 'Report' }} skin="dorkgraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
-  <div class="wrap" style="padding-block:1.5rem 4rem">
-    <div class="issue-top">
+<Base title={`DorkGraphs ${issue.title}`} description={issue.summary} article={{ date: issue.date, type: 'Report' }} bleed tone="dork" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <div class="issue-top"><div class="wrap">
       <h1><span class="visually-hidden">DorkGraphs </span>{issue.title}</h1>
       <nav aria-label="Issues">
         {older && <a href={older.href}>Issue {older.number}</a>}
         <a href="/dorkgraphs">All issues</a>
         {newer && <a href={newer.href}>Issue {newer.number}</a>}
       </nav>
-    </div>
+    </div></div>
+  <div class="wrap">
     <Slides day={issue} />
   </div>
 </Base>

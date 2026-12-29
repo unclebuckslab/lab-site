@@ -1,0 +1,176 @@
+{
+  "$description": "Uncle Buck's Laboratory design tokens (lab-hq decision 2026-12-29-site-look). DTCG format. One designed look, no separate dark theme. The lab itself is ink and paper; every bit of color belongs to a project. Contrast is checked on build.",
+  "font": {
+    "$type": "fontFamily",
+    "display": {
+      "$value": [
+        "Mona Sans Variable",
+        "system-ui",
+        "sans-serif"
+      ]
+    },
+    "sans": {
+      "$value": [
+        "Mona Sans Variable",
+        "system-ui",
+        "sans-serif"
+      ]
+    }
+  },
+  "size": {
+    "$type": "dimension",
+    "rule": {
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      }
+    },
+    "tap": {
+      "$value": {
+        "value": 44,
+        "unit": "px"
+      },
+      "$description": "Minimum tap target (house rule)"
+    },
+    "measure": {
+      "$value": {
+        "value": 40,
+        "unit": "rem"
+      }
+    },
+    "wide": {
+      "$value": {
+        "value": 90,
+        "unit": "rem"
+      }
+    }
+  },
+  "color": {
+    "$type": "color",
+    "ground": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#F1F1EE"
+      },
+      "$description": "Paper: the lab's own pages"
+    },
+    "surface": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#FFFFFF"
+      }
+    },
+    "tint": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#E3E3DE"
+      }
+    },
+    "text": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#0B0C0E"
+      },
+      "$description": "Ink"
+    },
+    "text-secondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#4B4E53"
+      }
+    },
+    "rule-strong": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#0B0C0E"
+      }
+    },
+    "rule": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#7D8084"
+      }
+    },
+    "accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#0B0C0E"
+      },
+      "$description": "Buttons and focus"
+    },
+    "on-accent": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#F1F1EE"
+      }
+    },
+    "lead": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#0B0C0E"
+      },
+      "$description": "Black bands"
+    },
+    "on-lead": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#F1F1EE"
+      }
+    },
+    "on-lead-secondary": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#B4B6B4"
+      }
+    },
+    "p-denver": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#4B93FF"
+      },
+      "$description": "Denver Neighborhood Sales"
+    },
+    "p-bridges": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#FFD43B"
+      },
+      "$description": "Bridge Appreciation Society"
+    },
+    "p-dork": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#19C2AE"
+      },
+      "$description": "DorkGraphs"
+    },
+    "p-money": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#FF6F43"
+      },
+      "$description": "AI Money Report"
+    },
+    "p-outings": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#A996FF"
+      },
+      "$description": "Annual Outings"
+    },
+    "p-congress": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#C9CCC6"
+      },
+      "$description": "Congress Cards"
+    },
+    "p-tools": {
+      "$value": {
+        "colorSpace": "srgb",
+        "hex": "#FF9EC4"
+      },
+      "$description": "Tools he built for himself"
+    }
+  }
+}

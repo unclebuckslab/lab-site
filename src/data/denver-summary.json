@@ -1,0 +1,111 @@
+{
+ "year": 2026,
+ "built": "2026-12-28",
+ "latest": "2026-12-21",
+ "sales": 21497,
+ "homes": 13746,
+ "neighborhoods": {
+  "Berkeley": {
+   "sales": 60,
+   "median": 1174500,
+   "median2015": 419000,
+   "all": 2006
+  },
+  "Sunnyside": {
+   "sales": 38,
+   "median": 875000,
+   "median2015": 384000,
+   "all": 1987
+  },
+  "West Highland": {
+   "sales": 40,
+   "median": 1204298,
+   "median2015": 480000,
+   "all": 2144
+  },
+  "Highland": {
+   "sales": 39,
+   "median": 1321000,
+   "median2015": 526500,
+   "all": 1123
+  },
+  "Sloan Lake": {
+   "sales": 51,
+   "median": 1375000,
+   "median2015": 456730,
+   "all": 1433
+  },
+  "City Park West": {
+   "sales": 16,
+   "median": 910935,
+   "median2015": 514000,
+   "all": 374
+  },
+  "City Park": {
+   "sales": 7,
+   "median": 1038000,
+   "median2015": 500500,
+   "all": 215
+  },
+  "Congress Park": {
+   "sales": 69,
+   "median": 1160000,
+   "median2015": 575000,
+   "all": 1628
+  },
+  "Cheesman Park": {
+   "sales": 19,
+   "median": 1480000,
+   "median2015": 645000,
+   "all": 350
+  },
+  "Cherry Creek": {
+   "sales": 13,
+   "median": 3050000,
+   "median2015": 1535000,
+   "all": 229
+  },
+  "Washington Park West": {
+   "sales": 56,
+   "median": 1062500,
+   "median2015": 539500,
+   "all": 1582
+  },
+  "Washington Park": {
+   "sales": 102,
+   "median": 2375000,
+   "median2015": 815000,
+   "all": 1817
+  },
+  "Platt Park": {
+   "sales": 50,
+   "median": 1310000,
+   "median2015": 500000,
+   "all": 1354
+  },
+  "University": {
+   "sales": 44,
+   "median": 995750,
+   "median2015": 420000,
+   "all": 1600
+  },
+  "University Park": {
+   "sales": 78,
+   "median": 1951125,
+   "median2015": 811500,
+   "all": 1249
+  },
+  "Cory-Merrill": {
+   "sales": 53,
+   "median": 1761000,
+   "median2015": 540000,
+   "all": 1403
+  },
+  "Belcaro": {
+   "sales": 60,
+   "median": 2337500,
+   "median2015": 795900,
+   "all": 1003
+  }
+ }
+}

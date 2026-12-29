@@ -1,0 +1,16 @@
+---
+// The top of every project page: the same frame each time, in that project's own color.
+import Field from './Field.astro';
+interface Props { title: string; line: string; form?: string; note?: string }
+const { title, line, form, note } = Astro.props;
+---
+<header class:list={['p-head', form && 'p-head-field']}>
+  {form && <Field form={form} />}
+  <div class="p-head-in">
+    <h1><slot name="title">{title}</slot></h1>
+    <p class="p-line">{line}</p>
+    <div class="p-act"><slot />{note && <p class="p-note">{note}</p>}</div>
+  </div>
+  <slot name="art" />
+  {form && <button type="button" class="field-pause" data-field-pause aria-pressed="false" hidden>Pause</button>}
+</header>

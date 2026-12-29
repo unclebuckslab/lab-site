@@ -1,8 +1,8 @@
 ---
 // What each personal tool looks like in use, drawn with made-up data. Never his real trips, shows, sizes or searches.
 import world from '../data/world.json';
-interface Props { id: string }
-const { id } = Astro.props;
+interface Props { id: string; bare?: boolean }
+const { id, bare = false } = Astro.props;
 const p = (lon: number, lat: number) => [(lon + 180) / 360 * world.width, (83 - lat) / 139 * world.height];
 const cities: [string, number, number][] = [['Chicago', -87.6, 41.9], ['Lisbon', -9.1, 38.7], ['Reykjavik', -21.9, 64.1], ['Tokyo', 139.7, 35.7], ['Lima', -77, -12], ['Cape Town', 18.4, -33.9]];
 const legs: [number, number, boolean][] = [[0, 1, true], [0, 2, true], [0, 4, true], [1, 5, false], [0, 3, false]];
@@ -12,9 +12,9 @@ const curve = (a: number[], b: number[]) => `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 
 <figure class={`sample sample-${id}`}>
   {id === 'flight-atlas' && (
     <svg viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label="Sample map: trips from Chicago to Lisbon, Reykjavik and Lima, with Cape Town and Tokyo still to come.">
-      <path d={world.d} fill="#2F5F7E" stroke="#12324A" stroke-width="0.8" />
-      {legs.map(([a, b, been]) => <path d={curve(at[a], at[b])} fill="none" stroke={been ? '#FFE2A8' : '#FF9C80'} stroke-width="3" stroke-dasharray={been ? undefined : '7 7'} stroke-linecap="round" />)}
-      {cities.map(([name], i) => <g><circle cx={at[i][0]} cy={at[i][1]} r="6" fill={i === 0 ? '#FF7A59' : '#FFE2A8'} /><text x={at[i][0] + (i === 3 ? -10 : 11)} y={at[i][1] + (i === 2 ? -12 : 22)} fill="#fff" font-size="21" font-weight="600" text-anchor={i === 3 ? 'end' : 'start'}>{name}</text></g>)}
+      <path d={world.d} fill="#3A3D42" />
+      {legs.map(([a, b, been]) => <path d={curve(at[a], at[b])} fill="none" stroke={been ? '#FF9EC4' : '#F1F1EE'} stroke-width="3" stroke-dasharray={been ? undefined : '7 7'} stroke-linecap="round" />)}
+      {cities.map(([name], i) => <g><circle cx={at[i][0]} cy={at[i][1]} r="6" fill={i === 0 ? '#FFFFFF' : '#FF9EC4'} /><text x={at[i][0] + (i === 3 ? -10 : 11)} y={at[i][1] + (i === 2 ? -12 : 22)} fill="#fff" font-size="21" font-weight="600" text-anchor={i === 3 ? 'end' : 'start'}>{name}</text></g>)}
     </svg>
   )}
   {id === 'concert-watch' && (
@@ -29,11 +29,11 @@ const curve = (a: number[], b: number[]) => `M${a[0]} ${a[1]}Q${(a[0] + b[0]) / 
     </div>
   )}
   {id === 'role-tracker' && (
-    <div class="roles" tabindex="0" role="region" aria-label="Sample table of open roles">
+    <div class="roles">
       <table><thead><tr><th>Company</th><th>Role</th><th>Where</th><th>Fit</th></tr></thead><tbody>
         {[['Example Corp', 'Program manager', 'Denver', 'Strong'], ['Sample Labs', 'Customer education lead', 'Remote', 'Good'], ['Placeholder', 'Operations manager', 'Chicago', 'Reach'], ['Example Corp', 'Partner manager', 'New York', 'Closed']].map((r) => <tr class={r[3] === 'Closed' ? 'closed' : undefined}>{r.map((c, i) => <td>{i === 3 ? <span class={`fit fit-${c}`}>{c}</span> : c}</td>)}</tr>)}
       </tbody></table>
     </div>
   )}
-  <figcaption>Made-up data.</figcaption>
+  {!bare && <figcaption>Made-up data.</figcaption>}
 </figure>

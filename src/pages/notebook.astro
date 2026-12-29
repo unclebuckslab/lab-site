@@ -4,7 +4,8 @@ import NotebookEntry from '../components/NotebookEntry.astro';
 import { getNotebook } from '../lib/pieces';
 const entries = await getNotebook();
 ---
-<Base title="Lab notebook" description="What the agents did, what a person checked and what broke, for every project in the lab.">
-  <div class="page-head"><h1>Lab notebook</h1><p class="lede">What the agents did, what a person checked and what broke. Newest first.</p></div>
-  {entries.length ? entries.map((e) => <NotebookEntry entry={e} anchor />) : <p class="mono secondary empty">No entries yet.</p>}
+<Base bleed title="Notebook" description="Notes on what worked, what a person checked and what broke, for projects in the lab.">
+  <h1 class="page-title">Notebook</h1>
+  <div class="wrap writing"><p class="lede">What got made, what I checked and what broke. Newest first.</p>
+  {entries.length ? entries.map((e) => <NotebookEntry entry={e} anchor />) : <p>No entries yet.</p>}</div>
 </Base>

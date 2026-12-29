@@ -12,9 +12,9 @@ const principles = [
   ['Light footprint.', 'Scheduled jobs over always-on compute, and the smallest model that does the job well. Report what the lab spends on AI.'],
 ];
 ---
-<Base title="Standards" description="The seven principles every project in the lab follows, how claims are labeled, and the corrections log.">
-  <div class="prose">
-    <h1>Standards</h1>
+<Base title="Standards" description="The seven principles every project in the lab follows, how claims are labeled, and the corrections log." bleed>
+  <h1 class="page-title">Standards</h1>
+  <div class="wrap prose">
     <p class="lede">Every project follows all seven.</p>
     <ol class="principles">{principles.map(([t, d]) => <li><strong>{t}</strong> {d}</li>)}</ol>
     <h2>How claims are labeled</h2>
@@ -26,6 +26,6 @@ const principles = [
     </dl>
     <h2 id="corrections">Corrections</h2>
     <p>When I get something wrong, I fix it and say what changed. Corrections are listed here, newest first.</p>
-    <p class="mono">None so far.</p>
+    <p >None so far.</p>
   </div>
 </Base>

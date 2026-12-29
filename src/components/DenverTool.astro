@@ -35,7 +35,7 @@ const TOOL = '/denver/tool/';
       // A link such as /denver#n=washington-park or /denver#map opens that view.
       const hash = location.hash.slice(1);
       if (hash === 'map') this.open('map.html');
-      else if (hash.startsWith('n=')) this.open('', `#${hash}`);
+      else if (hash.startsWith('n=')) { this.open('', `#${hash}`); requestAnimationFrame(() => this.scrollIntoView()); }
       else if (this.ready()) this.loaded();
     }
 

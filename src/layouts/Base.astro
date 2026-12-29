@@ -1,13 +1,11 @@
 ---
-import '@fontsource-variable/fraunces/opsz.css';
-import '@fontsource-variable/ibm-plex-sans';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource-variable/mona-sans/standard.css';
+import mona from '@fontsource-variable/mona-sans/files/mona-sans-latin-standard-normal.woff2?url';
 import '../styles/global.css';
-import '../styles/skins.css';
 import Signup from '../components/Signup.astro';
-import FromTheLab from '../components/FromTheLab.astro';
-import { getProjects, projectHref } from '../lib/projects';
+import NextProject from '../components/NextProject.astro';
+import Nav from '../components/Nav.astro';
+import Logo from '../components/Logo.astro';
 
 interface Props {
   title?: string;
@@ -20,23 +18,26 @@ interface Props {
   feeds?: { title: string; href: string }[];
   /** The page draws its own full-width bands, each with a .wrap inside. */
   bleed?: boolean;
-  /** A project page in its own look (src/styles/skins.css). It draws its own width. */
-  /** Registry id: ends the page by saying which lab it came from. */
+  /** The home page draws its own header. */
+  home?: boolean;
+  /** Registry id: ends the page with the next projects. */
   project?: string;
-  skin?: 'bridges' | 'denver' | 'dorkgraphs' | 'money' | 'outings';
+  /** The project color this page wears (design/lab.tokens.json). */
+  tone?: 'bridges' | 'denver' | 'dork' | 'money' | 'outings' | 'congress' | 'tools';
   /** For a published piece: tells search engines what it is. */
   article?: { date: Date; updated?: Date; type?: 'Article' | 'Report' };
 }
 
 const {
   title,
-  description = "Uncle Buck's Laboratory: research, analysis and building in public.",
+  description = "Uncle Buck's Laboratory: a personal research and creative lab, building with AI.",
   showDispatchSignup = true,
   image = '/og/default.png',
   imageAlt = "Uncle Buck's Laboratory",
   feeds = [],
   bleed = false,
-  skin,
+  home = false,
+  tone,
   project,
   article,
 } = Astro.props;
@@ -44,11 +45,9 @@ const {
 const siteName = "Uncle Buck's Laboratory";
 const pageTitle = title ? `${title} · ${siteName}` : siteName;
 const path = Astro.url.pathname.replace(/(\/index)?(\.html)?\/?$/, '') || '/';
-const projects = getProjects();
-const inProjects = /^\/(projects|dorkgraphs|ai-money-report|denver|tools|bridges|annual-outings|congress-cards)(\/|$)/.test(path);
 const year = new Date().getFullYear();
-const home = new URL('/', Astro.site).href;
-const lab = { '@type': 'Organization', '@id': `${home}#lab`, name: siteName, url: home };
+const root = new URL('/', Astro.site).href;
+const lab = { '@type': 'Organization', '@id': `${root}#lab`, name: siteName, url: root };
 const jsonLd = article
   ? {
       '@context': 'https://schema.org', '@type': article.type ?? 'Article', headline: title, description,
@@ -56,8 +55,7 @@ const jsonLd = article
       dateModified: (article.updated ?? article.date).toISOString().slice(0, 10),
       url: new URL(Astro.url.pathname, Astro.site).href, image: new URL(image, Astro.site).href, author: lab, publisher: lab,
     }
-  : path === '/' ? { '@context': 'https://schema.org', '@graph': [lab, { '@type': 'WebSite', name: siteName, url: home, publisher: { '@id': lab['@id'] } }] } : undefined;
-const current = (section: string) => (path === section || path.startsWith(`${section}/`) ? 'page' : undefined);
+  : path === '/' ? { '@context': 'https://schema.org', '@graph': [lab, { '@type': 'WebSite', name: siteName, url: root, publisher: { '@id': lab['@id'] } }] } : undefined;
 ---
 <!doctype html>
 <html lang="en">
@@ -67,6 +65,7 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="preload" href={mona} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
@@ -86,67 +85,21 @@ const current = (section: string) => (path === section || path.startsWith(`${sec
     <!-- Not indexed until launch. Remove at launch (milestone L1). -->
     <meta name="robots" content="noindex" />
   </head>
-  <body>
+  <body style={tone && `--tone: var(--color-p-${tone})`} class:list={[tone && 'toned']}>
     <a class="skip" href="#main">Skip to content</a>
-    <header class:list={['site-header', path === '/' ? 'site-header-home' : 'site-header-slim']}>
-      <div class="wrap">
-        <a class:list={['brand', path === '/' && 'visually-hidden']} href="/"><span>Uncle Buck&rsquo;s</span>{' '}<span>Laboratory</span></a>
-        <nav class="site-nav" aria-label="Main">
-          <ul>
-            <li>
-              <details class="menu" data-menu>
-                <summary class={inProjects ? 'current' : undefined}>Projects</summary>
-                <ul class="menu-list">
-                  {projects.map((p) => (
-                    <li><a href={projectHref(p.id)} aria-current={path === projectHref(p.id) ? 'page' : undefined}>{p.name}</a></li>
-                  ))}
-                  <li class="menu-all"><a href="/tools" aria-current={path === '/tools' ? 'page' : undefined}>Tools I built for myself</a></li>
-                </ul>
-              </details>
-            </li>
-            <li><a href="/thoughts" aria-current={current('/thoughts')}>Thoughts</a></li>
-            <li><a href="/about" aria-current={path === '/about' ? 'page' : undefined}>About me</a></li>
-          </ul>
-        </nav>
-      </div>
-    </header>
-
-    <main id="main" class={bleed || skin ? undefined : 'wrap'} data-skin={skin}>
-      <slot />
-    </main>
-    {project && <FromTheLab id={project} />}
-    {showDispatchSignup && <Signup />}
-
+    {!home && (
+      <header class="site-header"><a class="brand" href="/"><Logo />Uncle Buck&rsquo;s Laboratory</a><Nav path={path} /></header>
+    )}
+    <main id="main" class={bleed ? undefined : 'wrap'}><slot /></main>
+    {project && <NextProject id={project} />}
     <footer class="site-footer">
-      <div class="wrap">
-        <p class="mono">{year} {siteName}</p>
-        <nav aria-label="Footer">
-          <ul>
-            <li><a href="/latest">Everything published</a></li>
-            <li><a href="/notebook">Lab notebook</a></li>
-            <li><a href="/standards">Standards</a></li>
-            <li><a href="/rss.xml">RSS</a></li>
-            <li><a href="/legal/privacy">Privacy</a></li>
-            <li><a href="/legal/disclosures">Disclosures</a></li>
-            <li><a href="/licenses">Font licenses</a></li>
-          </ul>
-        </nav>
-      </div>
+      {showDispatchSignup && <Signup />}
+      <a class="foot-name" href="/"><Logo /><span>Uncle Buck&rsquo;s Laboratory</span></a>
+      <nav aria-label="Footer"><ul>
+        <li><a href="/work">Work</a></li><li><a href="/tools">Tools</a></li><li><a href="/writing">Writing</a></li><li><a href="/about">About me</a></li>
+        <li><a href="/standards">Standards</a></li><li><a href="/rss.xml">RSS</a></li><li><a href="/legal/privacy">Privacy</a></li><li><a href="/legal/disclosures">Disclosures</a></li><li><a href="/licenses">Font licenses</a></li>
+      </ul></nav>
+      <p>{year} Uncle Buck&rsquo;s Laboratory. Made with Claude, by someone who isn&rsquo;t an engineer.</p>
     </footer>
-    <script>
-      // The Projects menu works without this; it only closes the menu on Escape or a click elsewhere.
-      const menu = document.querySelector<HTMLDetailsElement>('[data-menu]');
-      if (menu) {
-        document.addEventListener('click', (e) => {
-          if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
-        });
-        document.addEventListener('keydown', (e) => {
-          if (e.key === 'Escape' && menu.open) {
-            menu.open = false;
-            menu.querySelector('summary')?.focus();
-          }
-        });
-      }
-    </script>
   </body>
 </html>

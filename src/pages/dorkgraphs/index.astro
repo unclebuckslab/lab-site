@@ -1,19 +1,23 @@
 ---
-import '@fontsource-variable/inter';
+import '../../styles/fonts-dork';
 import '../../styles/dorkgraphs.css';
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import GoodToKnow from '../../components/GoodToKnow.astro';
-import Story from '../../components/Story.astro';
+import ProjectHead from '../../components/ProjectHead.astro';
+import { STORIES } from '../../data/lab';
 import { getDorkIssues } from '../../lib/dork-issues';
 const issues = await getDorkIssues();
 ---
-<Base title="DorkGraphs" description="The numbers behind living in America now. A new issue every week." image="/og/dorkgraphs.png" imageAlt="DorkGraphs" skin="dorkgraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
-  <div class="wrap skin">
-    <header class="dork-top"><h1>DorkGraphs</h1><p>The numbers behind living in America now. A new issue every week.</p></header>
-    <Story id="dorkgraphs" />
-    {issues.length ? <ul class="shelf">{issues.map((i) => <li><Cover issue={i} /></li>)}</ul> : <p>The first issue is on its way.</p>}
+<Base bleed tone="dork" title="DorkGraphs" description="The numbers behind living in America now. A new issue every week." image="/og/dorkgraphs.png" imageAlt="DorkGraphs" project="dorkgraphs" feeds={[{ title: "DorkGraphs · Uncle Buck's Laboratory", href: '/dorkgraphs/rss.xml' }]}>
+  <ProjectHead title="DorkGraphs" line={STORIES.dorkgraphs.what} form="dorkgraphs" note="A new issue every Sunday.">
+    {issues[0] && <a class="button" href={issues[0].href}>Read issue {issues[0].number}</a>}
+  </ProjectHead>
+  <div class="wrap">
+    <section class="project-section" aria-labelledby="issues"><h2 id="issues">Issues</h2>
+      {issues.length ? <ul class="shelf">{issues.map((i) => <li><Cover issue={i} heading="h3" /></li>)}</ul> : <p>The first issue is on its way.</p>}
+      <p><a href="/dorkgraphs/rss.xml">RSS feed</a></p>
+    </section>
     <GoodToKnow id="dorkgraphs" />
-    <p style="margin-top:2rem"><a class="more" href="/dorkgraphs/rss.xml">RSS feed</a></p>
   </div>
 </Base>

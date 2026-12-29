@@ -7,27 +7,27 @@
 .dg-dek { font-size: 1.1875rem; line-height: 1.5; color: var(--color-text-secondary); margin: 0 0 0.9rem; }
 
 .dg-figure { margin: 2.25rem 0; }
-.dg-fig-title { font-family: 'Inter Variable', 'Inter', var(--font-sans); font-weight: 800; font-size: clamp(1.25rem, 3vw, 1.6rem); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 0.3rem; }
-.dg-fig-sub { font-family: 'Inter Variable', 'Inter', var(--font-sans); font-size: 1rem; line-height: 1.4; color: var(--color-text-secondary); margin: 0 0 0.75rem; }
-.dg-frame { border: var(--size-rule) solid var(--color-rule-strong); line-height: 0; }
+.dg-fig-title { font-family: var(--font-sans); font-weight: 800; font-size: clamp(1.25rem, 3vw, 1.6rem); line-height: 1.15; letter-spacing: -0.01em; margin: 0 0 0.3rem; }
+.dg-fig-sub { font-family: var(--font-sans); font-size: 1rem; line-height: 1.4; color: var(--color-text-secondary); margin: 0 0 0.75rem; }
+.dg-frame { border: 0; line-height: 0; }
 .dg-svg { display: block; width: 100%; height: auto; }
 .dg-narrow { display: none; }
 @media (max-width: 40rem) {
   .dg-wide { display: none; }
   .dg-narrow { display: block; }
 }
-.dg-figure figcaption { margin-top: 0.6rem; font-family: 'Inter Variable', 'Inter', var(--font-sans); font-size: 0.875rem; line-height: 1.45; color: var(--color-text-secondary); }
+.dg-figure figcaption { margin-top: 0.6rem; font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.45; color: var(--color-text-secondary); }
 .dg-figure figcaption p { margin: 0 0 0.2rem; }
 .dg-foot { font-style: italic; }
 
 .dg-data { margin-top: 0.5rem; font-size: 0.9375rem; }
-.dg-data summary { display: inline-flex; align-items: center; min-height: var(--size-tap); cursor: pointer; font-family: var(--font-mono); font-size: 0.8125rem; }
+.dg-data summary { display: inline-flex; align-items: center; min-height: var(--size-tap); cursor: pointer; font-family: var(--font-sans); font-size: 0.8125rem; }
 .dg-table-wrap { overflow-x: auto; max-height: 24rem; overflow-y: auto; border-top: var(--size-rule) solid var(--color-rule); }
 .dg-table-wrap:focus-visible { outline: 2px solid var(--color-accent); }
-.dg-data table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.dg-data table { border-collapse: collapse; width: 100%; }
 .dg-data th, .dg-data td { text-align: right; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--color-rule); white-space: nowrap; }
 .dg-data th:first-child { text-align: left; }
-.dg-data thead th { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary); }
+.dg-data thead th { font-family: var(--font-sans); font-size: 0.75rem; font-weight: 500; color: var(--color-text-secondary); }
 
 /* Drafts only: the Instagram set under the report (dorkgraphs report playbook §9). */
 .dg-preview { margin-top: 3rem; padding-top: 1.5rem; border-top: 3px dashed var(--color-rule-strong); }
@@ -42,19 +42,19 @@
 .today a, .days :is(h2, h3) a, .project-section > h2 a { text-decoration: none; }
 .today a:hover, .days a:hover, .project-section > h2 a:hover { text-decoration: underline; }
 .day-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.5rem 2rem; padding-block: 1.75rem 0.75rem; }
-.day-head h1 { font-size: clamp(1.9rem, 4.6vw, 3.25rem); font-variation-settings: 'opsz' 144; font-variant-numeric: lining-nums tabular-nums; }
+.day-head h1 { font-size: clamp(1.9rem, 4.6vw, 3.25rem); }
 .day-nav { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .day-nav a { display: inline-flex; align-items: center; min-height: var(--size-tap); }
 
-.slides { display: block; scroll-margin-top: 0; background: var(--color-ground); }
+.slides { display: block; padding-bottom: clamp(2.5rem, 5vw, 4.5rem); scroll-margin-top: 0; background: var(--color-ground); }
 .slides-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; padding-block: 0.6rem; background: var(--color-ground); border-bottom: var(--size-rule) solid var(--color-rule-strong); }
 /* Sideways swipes change the slide, not the browser's page. */
 .slides[data-live] .slides-stage { touch-action: pan-y pinch-zoom; overscroll-behavior-x: none; }
 .slides:not([data-live]) .slides-bar { display: none; }
-.slides-bar button { min-height: var(--size-tap); padding: 0 1.25rem; font-family: var(--font-mono); font-size: 0.875rem; cursor: pointer; color: var(--color-text); background: transparent; border: var(--size-rule) solid var(--color-rule-strong); }
+.slides-bar button { min-height: var(--size-tap); padding: 0 1.25rem; font-weight: 650; font-size: 1.0625rem; cursor: pointer; color: var(--color-text); background: transparent; border: var(--size-rule) solid var(--color-rule-strong); }
 .slides-bar [data-go='1'] { background: var(--color-text); color: var(--color-ground); }
-.slides-bar button[aria-disabled='true'] { background: transparent; color: var(--color-text-secondary); border-style: dashed; cursor: default; }
-.slides-count { margin: 0; min-width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+.slides-bar button[aria-disabled='true'] { background: transparent; color: var(--color-text-secondary); border-color: transparent; cursor: default; }
+.slides-count { margin: 0; min-width: 5.5rem; text-align: center; }
 .slides-full { margin-left: auto; }
 @media (max-width: 40rem) { .slides-bar { justify-content: space-between; } .slides-full { display: none; } }
 
@@ -62,7 +62,7 @@
 .slides[data-live] .slide:not(.on) { display: none; }
 .slides:not([data-live]) .slide + .slide { border-top: var(--size-rule) solid var(--color-rule-strong); }
 .slide > header { margin-bottom: 1.5rem; }
-.slide > header :is(h2, h3) { font-size: clamp(1.75rem, 3.8vw, 3rem); line-height: 1.04; font-variation-settings: 'opsz' 144; text-wrap: balance; max-width: 26ch; }
+.slide > header :is(h2, h3) { font-size: clamp(1.75rem, 3.8vw, 3rem); line-height: 1.04; text-wrap: balance; max-width: 26ch; }
 .slide > header :focus-visible { outline-offset: 6px; }
 .slide-dek { margin: 0.9rem 0 0; max-width: 60ch; font-size: 1.125rem; line-height: 1.5; color: var(--color-text-secondary); }
 .slide-chart .dg-figure { margin: 0; }
@@ -101,14 +101,14 @@
 /* The archive */
 .days { list-style: none; margin: 1rem 0 0; padding: 0; }
 .days > li { display: grid; gap: 0.5rem 2.5rem; padding-block: 1.25rem; border-top: var(--size-rule) solid var(--color-rule-strong); }
-.days :is(h2, h3) { font-size: 1.5rem; font-variant-numeric: lining-nums tabular-nums; }
+.days :is(h2, h3) { font-size: 1.5rem; }
 .days :is(h2, h3) a, .days ol a { display: inline-flex; align-items: center; min-height: var(--size-tap); }
 .days ol { margin: 0; padding: 0; list-style: none; }
 .days ol a { line-height: 1.3; text-decoration-color: var(--color-rule); }
 @media (min-width: 52rem) { .days > li { grid-template-columns: 19rem minmax(0, 1fr); } }
 
 /* A whole chart on its paper, used on the home page. Ink colors are DorkGraphs' own, the same in light and dark. */
-.sheet { background: #F5F2EB; color: #1B1E23; font-family: 'Inter Variable', 'Inter', var(--font-sans); border: var(--size-rule) solid var(--color-rule-strong); padding: 0.9rem 0.5rem 0.8rem; }
+.sheet { background: #F5F2EB; color: #1B1E23; font-family: var(--font-sans); border: var(--size-rule) solid var(--color-rule-strong); padding: 0.9rem 0.5rem 0.8rem; }
 .sheet svg { display: block; width: 100%; height: auto; }
 .sheet svg.dg-narrow { display: none; }
 @media (max-width: 40rem) { .sheet svg.dg-wide { display: none; } .sheet svg.dg-narrow { display: block; } }

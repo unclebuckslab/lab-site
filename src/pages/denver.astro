@@ -1,19 +1,19 @@
 ---
-// The Denver tool (decision 2026-11-25-denver-stable-url). The tool is the page; how it's made sits under it.
-import '@fontsource-variable/inter';
+// The Denver tool (decision 2026-11-25-denver-stable-url), with a box that answers questions in plain words.
 import Base from '../layouts/Base.astro';
+import ProjectHead from '../components/ProjectHead.astro';
+import AskDenver from '../components/AskDenver.astro';
 import DenverTool from '../components/DenverTool.astro';
 import GoodToKnow from '../components/GoodToKnow.astro';
-import Story from '../components/Story.astro';
 import { STORIES } from '../data/lab';
 import { getProjects } from '../lib/projects';
 const project = getProjects().find((p) => p.id === 'denver-sales')!;
 ---
-<Base title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name} skin="denver" project="denver-sales">
-  <div class="wide denver-page">
-    <header class="denver-top"><h1>{project.name}</h1><p>{STORIES['denver-sales'].what}</p></header>
-    <DenverTool />
-    <Story id="denver-sales" what={false} />
-    <GoodToKnow id="denver-sales" />
-  </div>
+<Base bleed tone="denver" title={project.name} description={project.summary} image="/og/denver-sales.png" imageAlt={project.name} project="denver-sales">
+  <ProjectHead title="Denver Neighborhood Sales" line={STORIES['denver-sales'].what} form="denver" note="New sales every Monday.">
+    <a class="button" href="#tool">Open the tool</a>
+  </ProjectHead>
+  <AskDenver />
+  <div class="wide" id="tool"><DenverTool /></div>
+  <div class="wrap"><GoodToKnow id="denver-sales" /></div>
 </Base>

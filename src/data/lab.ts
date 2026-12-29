@@ -3,23 +3,21 @@
 // third-person "Uncle Buck", no name or photo, nothing from his job, no claim to be an engineer, and no
 // build instructions (how a thing is put together is what the kits will sell).
 export const LAB = {
-  line: 'My personal research and creative lab, where I build things alongside AI.',
-  short: 'Uncle Buck’s Laboratory is a personal research and creative lab, where one curious generalist builds things alongside AI.',
+  line: 'My personal research and creative lab. I work in tech, but I’m not an engineer. This is where I find out what I can build with Claude.',
+  statement: 'Most of what’s here started with something I\u00a0wanted to know, like what homes in Denver really sell for. Claude and I built a way to find out. Some of it only helps me. The rest is yours to use.',
+  short: 'Uncle Buck’s Laboratory is a personal research and creative lab, where one curious generalist finds out what he can build with AI.',
 };
 
 export type Story = { what: string; question?: string };
 /** What each project is, and the curiosity behind it. */
 export const STORIES: Record<string, Story> = {
   'bridge-society': { what: 'A free daily game. You see a photo of a bridge and guess where on Earth it is. There are three a day, and a troll named Timmy judges your answers.', question: 'Could you find a bridge on a globe from one photo?' },
-  'denver-sales': { what: 'What homes have really sold for in 17 Denver neighborhoods, back to 2015. Look up a neighborhood, compare it with another, or find a single sale on the map.', question: 'What do homes in these neighborhoods really sell for, and how is that changing?' },
+  'denver-sales': { what: 'What homes have really sold for in 17 Denver neighborhoods, back to 2015. Look up a neighborhood, compare two, or find a single sale on the map.', question: 'What do homes in these neighborhoods really sell for, and how is that changing?' },
   dorkgraphs: { what: 'A weekly set of charts about pay, prices and everyday life in America. Each chart comes with a plain explanation and the official data behind it.', question: 'How did we get here, and where are we going?' },
   'ai-money-report': { what: 'A long report every two weeks on where the money in AI comes from, where it goes and who ends up paying. It’s built from the filings companies have to make public.', question: 'Who wins, and who pays?' },
   'annual-outings': { what: 'An app for a group of friends who want to take one trip together every year. It helps them agree on a place, commit to it and get it booked.', question: 'How do you get the same friends on a trip every single year?' },
   'congress-cards': { what: 'One card for every member of Congress: who funds them, who lobbies them, what they write and how they vote. Every fact comes with its source.', question: 'What would a baseball card for every member of Congress say?' },
 };
-
-/** Short names for the marks, where a full name won't fit on a phone. */
-export const SHORT: Record<string, string> = { 'bridge-society': 'Bridges', 'denver-sales': 'Denver homes', dorkgraphs: 'DorkGraphs', 'ai-money-report': 'AI Money Report', 'annual-outings': 'Annual Outings', 'congress-cards': 'Congress Cards', 'flight-atlas': 'Flight Atlas', 'concert-watch': 'Concert Watch', 'sneaker-tracker': 'Sneaker prices', 'role-tracker': 'Big tech jobs' };
 
 /** Tools he built for his own life. Written up at a high level; kits to build your own come later. */
 export const TOOLS = [
@@ -37,10 +35,10 @@ export const TOOLS = [
     works: 'It refreshes weekly and only reads official careers pages, so there are no recycled listings. The AI reads each posting and explains the fit in a sentence, and you can disagree.' },
 ];
 
-/** The home page's groups, by what a visitor can do with them. */
-export const CHAPTERS = [
-  { id: 'use', title: 'Things you can use', text: 'Open them and go. No account needed.', projects: ['bridge-society', 'denver-sales'] },
-  { id: 'read', title: 'Things you can read', text: 'I get curious about something, dig through the public records with AI, and publish what turns up.', projects: ['dorkgraphs', 'ai-money-report'] },
+/** The work, grouped by what a visitor can do with it. */
+export const GROUPS = [
+  { id: 'use', title: 'Use it', projects: ['bridge-society', 'denver-sales'] },
+  { id: 'read', title: 'Read it', projects: ['dorkgraphs', 'ai-money-report'] },
+  { id: 'soon', title: 'Not finished', projects: ['annual-outings', 'congress-cards'] },
 ];
-export const PERSONAL = { id: 'personal', title: 'Tools I built for myself', text: 'These run parts of my own life. I’ll show you what they do, and I’m working on kits so you can build your own.' };
-export const BENCH = { id: 'bench', title: 'Still on the bench', text: 'Not finished yet. You can see where they’re headed.', projects: ['annual-outings', 'congress-cards'] };
+export const PERSONAL = { title: 'Tools I built for myself', text: 'These run parts of my own life, so you can’t use mine. I’m working on kits, so you and your own AI can build yours.' };

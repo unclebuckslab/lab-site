@@ -8,7 +8,7 @@ const { entry, heading: H = 'h2', anchor = false } = Astro.props;
 const d = entry.data;
 const project = getProjects().find((p) => p.id === d.project);
 const rows = [
-  ['What the agents did', d.did],
+  ['What the AI did', d.did],
   ['What a person checked', d.checked],
   ['What broke', d.broke],
   ['What changed', d.changed],
@@ -16,8 +16,8 @@ const rows = [
 ].filter(([, v]) => v);
 ---
 <article class="note-entry" id={anchor ? entry.id : undefined}>
-  <p class="mono piece-meta">
-    <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time> · {project ? <a href={projectHref(project.id)}>{project.name}</a> : 'The lab'}{d.draft && ' · Draft, previews only'}
+  <p class="meta">
+    <time datetime={isoDate(d.date)}>{formatDate(d.date)}</time> {project ? <a href={projectHref(project.id)}>{project.name}</a> : 'The lab'}{d.draft && <span> Draft, previews only</span>}
   </p>
   <H>{d.title}</H>
   <dl>{rows.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

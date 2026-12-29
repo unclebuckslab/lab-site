@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import { GROUPS, STORIES } from '../data/lab';
+import { LOOK } from '../data/projects-look';
+import { getProjects, projectHref } from '../lib/projects';
+const all = getProjects();
+---
+<Base bleed title="Work" description="Everything in the lab: a game, a home-sales tool, weekly charts, a report on AI money, and what's still being built.">
+  <h1 class="page-title">Work</h1>
+  {GROUPS.map((g) => (
+    <section class="shelf-group" aria-labelledby={g.id}>
+      <h2 id={g.id}>{g.title}</h2>
+      <ul>{g.projects.map((id) => all.find((p) => p.id === id)).filter((p) => p !== undefined).map((p) => (
+        <li><a href={projectHref(p.id)} style={`--tone: var(--color-p-${LOOK[p.id].color})`}><h3>{p.name}</h3><p>{STORIES[p.id].what}</p><p class="tile-small">{LOOK[p.id].when ?? (p.id === 'annual-outings' ? 'Being built with one group of friends' : 'Being planned')}</p></a></li>
+      ))}</ul>
+    </section>
+  ))}
+  <p class="shelf-more"><a href="/tools">There are also tools I built just for myself</a></p>
+</Base>

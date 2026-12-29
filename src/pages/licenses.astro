@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import { readdirSync } from 'node:fs';
 const files = readdirSync('public/licenses').sort();
-const name = (f: string) => f.replace('-OFL.txt', '').split('-').map((w) => (w === 'IBM' ? w : w[0].toUpperCase() + w.slice(1))).join(' ');
+const name = (f: string) => f.replace('-OFL.txt', '').split('-').map((w) => (w[0].toUpperCase() + w.slice(1))).join(' ');
 ---
-<Base title="Font licenses" description="Licenses for the fonts this site uses." showDispatchSignup={false}>
-  <div class="prose"><h1>Font licenses</h1><p>Every font here is used under the SIL Open Font License.</p><ul>{files.map((f) => <li><a href={`/licenses/${f}`}>{name(f)}</a></li>)}</ul></div>
+<Base title="Font licenses" description="Licenses for the fonts this site uses." showDispatchSignup={false} bleed>
+  <h1 class="page-title">Font licenses</h1>
+  <div class="wrap prose"><p>Every font here is used under the SIL Open Font License.</p><ul>{files.map((f) => <li><a href={`/licenses/${f}`}>{name(f)}</a></li>)}</ul></div>
 </Base>
